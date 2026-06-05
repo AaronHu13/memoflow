@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../core/window_manager_stub.dart';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -13,7 +14,6 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:window_manager/window_manager.dart';
 
 import '../../core/app_localization.dart';
 import '../../core/memoflow_palette.dart';

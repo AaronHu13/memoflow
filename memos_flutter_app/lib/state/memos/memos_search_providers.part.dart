@@ -127,7 +127,6 @@ final aiSemanticMemoSearchServiceProvider =
       return AiSemanticMemoSearchService(
         repository: AiAnalysisRepository(
           ref.watch(databaseProvider),
-          writeGateway: ref.watch(desktopDbWriteGatewayProvider),
         ),
         runtime: AiTaskRuntime(registry: ref.watch(aiProviderRegistryProvider)),
         readCurrentSettings: () => ref.read(aiSettingsProvider),

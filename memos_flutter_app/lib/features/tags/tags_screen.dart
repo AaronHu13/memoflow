@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../core/window_manager_stub.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:window_manager/window_manager.dart';
 
 import '../../core/platform_layout.dart';
 import '../../core/drawer_navigation.dart';
@@ -10,7 +10,7 @@ import '../../state/settings/workspace_preferences_provider.dart';
 import '../home/app_drawer.dart';
 import '../home/app_drawer_destination_builder.dart';
 import '../home/app_drawer_menu_button.dart';
-import '../home/desktop/windows_desktop_page_shell.dart';
+
 import '../home/home_entry_screen.dart';
 import '../home/home_navigation_host.dart';
 import '../memos/memos_list_screen.dart';
@@ -269,44 +269,7 @@ class _TagsScreenState extends ConsumerState<TagsScreen> {
         if (didPop || useEmbeddedBottomNav) return;
         _backToAllMemos(context);
       },
-      child: isWindowsDesktop
-          ? WindowsDesktopPageShell(
-              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-              navigationBuilder: (viewMode, embedded) => AppDrawer(
-                selected: AppDrawerDestination.tags,
-                onSelect: (destination) => _navigate(context, destination),
-                onSelectTag: (tag) => _openTag(context, tag),
-                onOpenNotifications: () => _openNotifications(context),
-                embedded: embedded,
-                viewMode: viewMode,
-              ),
-              leadingTitle: Text(context.t.strings.legacy.msg_tags),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TagListModeMenuButton(
-                    mode: tagListMode,
-                    onSelected: (value) {
-                      if (value == tagListMode) return;
-                      ref
-                          .read(currentWorkspacePreferencesProvider.notifier)
-                          .setTagListMode(value);
-                    },
-                    iconColor:
-                        Theme.of(context).appBarTheme.iconTheme?.color ??
-                        IconTheme.of(context).color ??
-                        Theme.of(context).colorScheme.onSurface,
-                  ),
-                  IconButton(
-                    tooltip: context.t.strings.legacy.msg_create_tag,
-                    onPressed: () => _openTagEditor(context, null),
-                    icon: const Icon(Icons.add),
-                  ),
-                ],
-              ),
-              body: pageBody,
-            )
-          : Scaffold(
+      child: Scaffold(
               drawer: useDesktopSidePane ? null : drawerPanel,
               appBar: AppBar(
                 flexibleSpace: enableWindowsDragToMove

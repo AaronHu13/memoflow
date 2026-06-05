@@ -29,7 +29,7 @@ import '../../i18n/strings.g.dart';
 import '../../state/system/scene_micro_guide_provider.dart';
 import '../image_preview/image_preview_item.dart';
 import '../image_preview/image_preview_open_request.dart';
-import '../image_preview/widgets/_image_preview_desktop_frame.dart';
+
 import '../image_preview/widgets/_image_preview_progressive_raster.dart';
 import '../image_preview/widgets/_image_preview_zoomable_viewport.dart';
 import '../image_preview/widgets/image_preview_gallery_body.dart';
@@ -1565,14 +1565,7 @@ class _AttachmentGalleryScreenState
   }
 
   Widget _wrapGalleryPage(Widget child) {
-    if (!_isDesktopGallery) return child;
-    return ImagePreviewDesktopFrame(
-      canGoPrevious: _hasPreviousPage,
-      canGoNext: _hasNextPage,
-      onPrevious: _showPreviousPage,
-      onNext: _showNextPage,
-      child: child,
-    );
+    return child;
   }
 
   Widget _actionButton({required Widget child, required VoidCallback onTap}) {

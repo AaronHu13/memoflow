@@ -26,7 +26,7 @@ import '../../state/settings/workspace_preferences_provider.dart';
 import '../../state/system/local_library_provider.dart';
 import '../../state/system/session_provider.dart';
 import '../../state/system/storage_error_provider.dart';
-import '../../application/desktop/desktop_exit_coordinator.dart';
+
 
 class MainHomePage extends ConsumerStatefulWidget {
   const MainHomePage({super.key, this.startupCoordinator});
@@ -177,11 +177,7 @@ class _MainHomePageState extends ConsumerState<MainHomePage> {
   }
 
   void _exitApp() {
-    if (defaultTargetPlatform == TargetPlatform.windows) {
-      DesktopExitCoordinator.requestExit(reason: 'storage_error');
-    } else {
-      SystemNavigator.pop();
-    }
+    SystemNavigator.pop();
   }
 
   @override

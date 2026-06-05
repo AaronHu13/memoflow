@@ -8,7 +8,7 @@ import '../../../core/app_motion.dart';
 import '../../../core/image_error_logger.dart';
 import '../../../core/memoflow_palette.dart';
 import '../../../core/url.dart';
-import '../../../core/windows_adaptive_surface.dart';
+
 import '../../../data/models/attachment.dart';
 import '../../../data/models/memo.dart';
 import '../../../data/models/reaction.dart';
@@ -86,15 +86,6 @@ Future<void> showMemoEngagementSurfaceSheet({
       ),
     );
     return content;
-  }
-
-  if (shouldUseWindowsAdaptiveSurface(context)) {
-    return showWindowsAdaptiveSurface<void>(
-      context: context,
-      kind: WindowsAdaptiveSurfaceKind.dialog,
-      maxWidth: 560,
-      builder: builder,
-    );
   }
 
   return showModalBottomSheet<void>(
@@ -472,18 +463,6 @@ class _MemoEngagementSurfaceState extends ConsumerState<MemoEngagementSurface> {
           ),
         ),
       );
-    }
-
-    if (shouldUseWindowsAdaptiveSurface(context)) {
-      unawaited(
-        showWindowsAdaptiveSurface<void>(
-          context: context,
-          kind: WindowsAdaptiveSurfaceKind.dialog,
-          maxWidth: 520,
-          builder: buildLikersContent,
-        ),
-      );
-      return;
     }
 
     unawaited(

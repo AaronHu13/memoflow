@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/memoflow_palette.dart';
-import '../../core/windows_adaptive_surface.dart';
+
 import '../../state/settings/device_preferences_provider.dart';
 import '../../i18n/strings.g.dart';
 
@@ -57,16 +57,6 @@ class UserGuideScreen extends ConsumerWidget {
           ],
         ),
       );
-    }
-
-    if (shouldUseWindowsAdaptiveSurface(context)) {
-      await showWindowsAdaptiveSurface<void>(
-        context: context,
-        kind: WindowsAdaptiveSurfaceKind.dialog,
-        maxWidth: 560,
-        builder: buildInfoContent,
-      );
-      return;
     }
 
     await showModalBottomSheet<void>(

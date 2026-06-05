@@ -1,5 +1,5 @@
 import '../../core/app_localization.dart';
-import '../../core/desktop/shortcuts.dart';
+
 import '../../core/theme_colors.dart';
 import 'memo_toolbar_preferences.dart';
 
@@ -133,7 +133,7 @@ class AppPreferences {
     thirdPartyShareEnabled: false,
     windowsCloseToTray: true,
     memoToolbarPreferences: MemoToolbarPreferences.defaults,
-    desktopShortcutBindings: desktopShortcutDefaultBindings,
+    desktopShortcutBindings: const <String, String>{},
     lastSeenAppVersion: '',
     acceptedLegalDocumentsHash: '',
     acceptedLegalDocumentsAt: '',
@@ -236,7 +236,7 @@ class AppPreferences {
   final bool thirdPartyShareEnabled;
   final bool windowsCloseToTray;
   final MemoToolbarPreferences memoToolbarPreferences;
-  final Map<DesktopShortcutAction, DesktopShortcutBinding>
+  final Map<String, String>
   desktopShortcutBindings;
   final String lastSeenAppVersion;
   final String acceptedLegalDocumentsHash;
@@ -312,9 +312,7 @@ class AppPreferences {
     'thirdPartyShareEnabled': thirdPartyShareEnabled,
     'windowsCloseToTray': windowsCloseToTray,
     'memoToolbarPreferences': memoToolbarPreferences.toJson(),
-    'desktopShortcutBindings': desktopShortcutBindingsToStorage(
-      desktopShortcutBindings,
-    ),
+    'desktopShortcutBindings': desktopShortcutBindings,
     'lastSeenAppVersion': lastSeenAppVersion,
     'acceptedLegalDocumentsHash': acceptedLegalDocumentsHash,
     'acceptedLegalDocumentsAt': acceptedLegalDocumentsAt,
@@ -575,11 +573,12 @@ class AppPreferences {
       return 0;
     }
 
-    Map<DesktopShortcutAction, DesktopShortcutBinding>
-    parseDesktopShortcutBindings() {
-      return desktopShortcutBindingsFromStorage(
-        json['desktopShortcutBindings'],
-      );
+    Map<String, String> parseDesktopShortcutBindings() {
+      final raw = json['desktopShortcutBindings'];
+      if (raw is Map) {
+        return raw.map((k, v) => MapEntry(k.toString(), v.toString()));
+      }
+      return const <String, String>{};
     }
 
     MemoToolbarPreferences parseMemoToolbarPreferences() {
@@ -758,7 +757,7 @@ class AppPreferences {
     bool? thirdPartyShareEnabled,
     bool? windowsCloseToTray,
     MemoToolbarPreferences? memoToolbarPreferences,
-    Map<DesktopShortcutAction, DesktopShortcutBinding>? desktopShortcutBindings,
+    Map<String, String>? desktopShortcutBindings,
     String? lastSeenAppVersion,
     String? acceptedLegalDocumentsHash,
     String? acceptedLegalDocumentsAt,

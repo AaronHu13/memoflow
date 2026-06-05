@@ -35,7 +35,7 @@ import '../../state/tags/tag_color_lookup.dart';
 import '../home/app_drawer.dart';
 import '../home/app_drawer_destination_builder.dart';
 import '../home/app_drawer_menu_button.dart';
-import '../home/desktop/windows_desktop_page_shell.dart';
+
 import '../home/home_navigation_host.dart';
 import '../memos/memo_detail_screen.dart';
 import '../memos/memo_image_grid.dart';
@@ -1745,52 +1745,7 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
         if (didPop || !shouldInterceptPop) return;
         _back();
       },
-      child: isWindowsDesktop
-          ? WindowsDesktopPageShell(
-              backgroundColor: bg,
-              navigationBuilder: (viewMode, embedded) => AppDrawer(
-                selected: AppDrawerDestination.dailyReview,
-                onSelect: _navigate,
-                onSelectTag: _openTag,
-                onOpenNotifications: _openNotifications,
-                embedded: embedded,
-                viewMode: viewMode,
-              ),
-              leadingTitle: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (widget.presentation !=
-                      HomeScreenPresentation.embeddedBottomNav) ...[
-                    IconButton(
-                      tooltip: context.t.strings.legacy.msg_back,
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: _back,
-                    ),
-                    const SizedBox(width: 4),
-                  ],
-                  Flexible(
-                    child: Text(
-                      context.t.strings.legacy.msg_random_review,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              trailing: IconButton(
-                tooltip: context.t.strings.legacy.msg_filter,
-                icon: Icon(
-                  Icons.tune_rounded,
-                  color: hasActiveFilter ? MemoFlowPalette.primary : null,
-                ),
-                onPressed: _openFilterSheet,
-              ),
-              body: pageBody,
-            )
-          : Scaffold(
+      child: Scaffold(
               backgroundColor: bg,
               drawer: useDesktopSidePane ? null : drawerPanel,
               drawerEnableOpenDragGesture:

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter, PointerDeviceKind;
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -8,12 +8,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'application/app/app_sync_orchestrator.dart';
-import 'application/desktop/desktop_quick_input_controller.dart';
-import 'application/desktop/desktop_window_resize_frame.dart';
-import 'application/desktop/desktop_window_manager.dart';
-import 'application/desktop/desktop_exit_coordinator.dart';
-import 'application/desktop/single_instance_coordinator.dart';
-import 'application/quick_input/quick_input_service.dart';
 import 'application/startup/startup_coordinator.dart';
 import 'application/sync/sync_feedback_presenter.dart';
 import 'application/updates/update_announcement_runner.dart';
@@ -21,7 +15,6 @@ import 'application/widgets/home_widgets_updater.dart';
 import 'core/app_localization.dart';
 import 'core/app_theme.dart';
 import 'core/startup_timing.dart';
-import 'application/desktop/desktop_settings_window.dart';
 import 'core/font_loader.dart' as app_font;
 import 'core/memoflow_palette.dart';
 import 'data/models/device_preferences.dart';
@@ -44,7 +37,6 @@ import 'state/memos/app_bootstrap_adapter_provider.dart';
 import 'state/memos/app_bootstrap_controller.dart';
 import 'state/settings/device_preferences_provider.dart';
 import 'state/settings/resolved_preferences_provider.dart';
-import 'state/sync/sync_coordinator_provider.dart';
 import 'state/system/session_provider.dart';
 
 class App extends ConsumerStatefulWidget {
@@ -62,9 +54,6 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
   late final AppBootstrapController _bootstrapController;
   late final AppSyncOrchestrator _syncOrchestrator;
   late final StartupCoordinator _startupCoordinator;
-  late final DesktopQuickInputController _desktopQuickInputController;
-  late final DesktopWindowManager _desktopWindowManager;
-  DesktopExitCoordinator? _exitCoordinator;
   late final HomeWidgetsUpdater _homeWidgetsUpdater;
   late final UpdateAnnouncementRunner _updateAnnouncementRunner;
   late final SyncFeedbackPresenter _syncFeedbackPresenter;
@@ -178,50 +167,6 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
       isMounted: () => mounted,
     );
     _startupCoordinator.addListener(_handleStartupCoordinatorChanged);
-    final quickInputService = QuickInputService(
-      bootstrapAdapter: _bootstrapAdapter,
-    );
-    _desktopQuickInputController = DesktopQuickInputController(
-      bootstrapAdapter: _bootstrapAdapter,
-      quickInputService: quickInputService,
-      ref: ref,
-      navigatorKey: _navigatorKey,
-      ensureMethodHandlerBound: () => _desktopWindowManager.bindMethodHandler(),
-      onSubWindowVisibilityChanged:
-          ({required int windowId, required bool visible}) {
-            _desktopWindowManager.setSubWindowVisibility(
-              windowId: windowId,
-              visible: visible,
-            );
-          },
-      onWindowIdChanged: (windowId) =>
-          _desktopWindowManager.updateQuickInputWindowId(windowId),
-      onQuickInputRequested: (source) =>
-          _desktopWindowManager.markQuickInputWarmPathUsed(source: source),
-      isMounted: () => mounted,
-    );
-    _desktopWindowManager = DesktopWindowManager(
-      bootstrapAdapter: _bootstrapAdapter,
-      ref: ref,
-      navigatorKey: _navigatorKey,
-      quickInputController: _desktopQuickInputController,
-      openQuickInput: ({required bool autoFocus}) =>
-          _startupCoordinator.openQuickInput(autoFocus: autoFocus),
-      isMounted: () => mounted,
-      onVisibilityChanged: () {
-        if (!mounted) return;
-        setState(() {});
-      },
-    );
-    _startupCoordinator.onQuickInputRequested = (source) =>
-        _desktopWindowManager.markQuickInputWarmPathUsed(source: source);
-    _exitCoordinator = DesktopExitCoordinator.init(
-      ref: ref,
-      quickInputController: _desktopQuickInputController,
-      prepareForExit: () =>
-          ref.read(syncCoordinatorProvider.notifier).prepareForAppExit(),
-    );
-    unawaited(_exitCoordinator?.attachWindowListener());
     _updateAnnouncementRunner = UpdateAnnouncementRunner(
       bootstrapAdapter: _bootstrapAdapter,
       presenter: DialogAnnouncementPresenter(
@@ -232,20 +177,6 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
     );
 
     WidgetsBinding.instance.addObserver(this);
-    _desktopWindowManager.bindMethodHandler();
-    setDesktopSettingsWindowVisibilityListener(({
-      required int windowId,
-      required bool visible,
-    }) {
-      _desktopWindowManager.setSubWindowVisibility(
-        windowId: windowId,
-        visible: visible,
-      );
-    });
-    _desktopWindowManager.configureTrayActions();
-    SingleInstanceCoordinator.setActivationHandler(
-      DesktopExitCoordinator.activateMainWindow,
-    );
     _bootstrapAdapter.readLogManager(ref);
     final privateExtensionBundle = ref.read(privateExtensionBundleProvider);
     HomeWidgetService.setLaunchHandler(_startupCoordinator.handleWidgetLaunch);
@@ -270,12 +201,10 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
       scheduleStatsWidgetUpdate: () => _scheduleHomeWidgetRefresh(force: true),
       scheduleShareHandling: _startupCoordinator.scheduleShareHandling,
       ensureFontLoaded: _ensureFontLoaded,
-      registerDesktopQuickInputHotKey:
-          _desktopQuickInputController.registerHotKey,
+      registerDesktopQuickInputHotKey: (_) async {},
       applyDebugScreenshotMode: _applyDebugScreenshotMode,
       reminderTapHandler: ReminderTapHandlerImpl(_navigatorKey).handle,
-      scheduleDesktopQuickInputIdlePrewarm:
-          _desktopWindowManager.scheduleQuickInputIdlePrewarmOnce,
+      scheduleDesktopQuickInputIdlePrewarm: () {},
     );
     _prefsLoadedSub = ref.listenManual<bool>(devicePreferencesLoadedProvider, (
       previous,
@@ -311,7 +240,6 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
     switch (state) {
       case AppLifecycleState.resumed:
         _bootstrapAdapter.resumeWebDavBackupProgress(ref);
-        _desktopWindowManager.bindMethodHandler();
         _triggerLifecycleSync(isResume: true);
         _bootstrapController.rescheduleRemindersIfNeeded(ref: ref);
         _startupCoordinator.scheduleQuickClipRecovery(source: 'resume');
@@ -520,7 +448,7 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
         return AlertDialog(
           title: Text(
             dialogContext.tr(
-              zh: '\u68c0\u6d4b\u5230\u94fe\u63a5',
+              zh: '检测到链接',
               en: 'Link detected',
             ),
           ),
@@ -530,7 +458,7 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
             children: [
               Text(
                 dialogContext.tr(
-                  zh: '\u526a\u8d34\u677f\u4e2d\u68c0\u6d4b\u5230 URL\uff0c\u662f\u5426\u73b0\u5728\u526a\u85cf\uff1f',
+                  zh: '剪贴板中检测到 URL，是否现在剪藏？',
                   en: 'A URL was detected in your clipboard. Clip it now?',
                 ),
               ),
@@ -549,7 +477,7 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
               onPressed: () => Navigator.of(dialogContext).pop(true),
               child: Text(
                 dialogContext.tr(
-                  zh: '\u7acb\u5373\u526a\u85cf',
+                  zh: '立即剪藏',
                   en: 'Clip now',
                 ),
               ),
@@ -586,10 +514,6 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
         ? _bootstrapAdapter.watchDebugScreenshotMode(ref)
         : false;
     final scale = textScaleFor(devicePrefs.fontSize);
-    final blurDesktopMainWindow = _desktopWindowManager.shouldBlurMainWindow;
-    if (blurDesktopMainWindow) {
-      _desktopWindowManager.scheduleVisibilitySync();
-    }
     ImageEditorI18n.apply(devicePrefs.language);
     final deviceLegacyPrefs = devicePrefs.toLegacyAppPreferences();
 
@@ -657,60 +581,12 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
           final media = MediaQuery.of(context);
           final appContent = MediaQuery(
             data: media.copyWith(textScaler: TextScaler.linear(scale)),
-            child: Listener(
-              behavior: HitTestBehavior.translucent,
-              onPointerDown: (_) => _desktopWindowManager.notifyUserInteraction(
-                source: 'pointer_down',
-              ),
-              onPointerMove: (_) => _desktopWindowManager.notifyUserInteraction(
-                source: 'pointer_move',
-              ),
-              onPointerSignal: (_) => _desktopWindowManager
-                  .notifyUserInteraction(source: 'pointer_signal'),
-              child: AppLockGate(
-                navigatorKey: _navigatorKey,
-                child: child ?? const SizedBox.shrink(),
-              ),
+            child: AppLockGate(
+              navigatorKey: _navigatorKey,
+              child: child ?? const SizedBox.shrink(),
             ),
           );
-          final windowContent = !blurDesktopMainWindow
-              ? appContent
-              : (() {
-                  final isDark =
-                      Theme.of(context).brightness == Brightness.dark;
-                  final overlayColor = Colors.black.withValues(
-                    alpha: isDark ? 0.26 : 0.12,
-                  );
-
-                  return Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      appContent,
-                      ClipRect(
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                          child: ColoredBox(color: overlayColor),
-                        ),
-                      ),
-                      Listener(
-                        behavior: HitTestBehavior.opaque,
-                        onPointerDown: (_) {
-                          unawaited(
-                            _desktopWindowManager.focusVisibleSubWindow(),
-                          );
-                        },
-                        child: ClipRect(
-                          child: ColoredBox(color: Colors.transparent),
-                        ),
-                      ),
-                    ],
-                  );
-                })();
-
-          if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
-            return DesktopWindowResizeFrame(child: windowContent);
-          }
-          return windowContent;
+          return appContent;
         },
         home: MainHomePage(
           key: _mainHomePageKey,
@@ -728,7 +604,6 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    setDesktopSettingsWindowVisibilityListener(null);
     _prefsLoadedSub?.close();
     _sessionSub?.close();
     _localLibrarySub?.close();
@@ -738,11 +613,7 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
     _bootstrapController.dispose();
     _startupCoordinator.removeListener(_handleStartupCoordinatorChanged);
     _startupCoordinator.dispose();
-    _desktopWindowManager.unbindMethodHandler();
-    _desktopWindowManager.dispose();
-    unawaited(_desktopQuickInputController.unregisterHotKey());
     _homeWidgetsUpdater.dispose();
-    unawaited(_exitCoordinator?.dispose());
     super.dispose();
   }
 }

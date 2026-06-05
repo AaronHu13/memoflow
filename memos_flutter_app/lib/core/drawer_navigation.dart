@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../application/desktop/desktop_settings_window.dart';
 import 'app_motion.dart';
 import 'app_route_transitions.dart';
 import 'platform_layout.dart';
@@ -24,26 +23,14 @@ void closeDrawerThenPushReplacement(
 
   void navigate() {
     if (!context.mounted) return;
-    if (route is DesktopSettingsWindowRouteIntent &&
-        openDesktopSettingsWindowIfSupported(feedbackContext: context)) {
-      return;
-    }
     final width = MediaQuery.sizeOf(context).width;
     final useDesktopSidePane = shouldUseDesktopSidePaneLayout(width);
-    final isWindowsDesktop =
-        defaultTargetPlatform == TargetPlatform.windows && useDesktopSidePane;
     final shouldSkipAnimation = noAnimation || useDesktopSidePane;
-    final pageRoute = isWindowsDesktop
-        ? buildDesktopSharedAxisRoute<void>(
-            context: context,
-            builder: (_) => route,
-            enabled: !noAnimation,
-          )
-        : buildFadeSlideRoute<void>(
-            context: context,
-            builder: (_) => route,
-            enabled: !shouldSkipAnimation,
-          );
+    final pageRoute = buildFadeSlideRoute<void>(
+      context: context,
+      builder: (_) => route,
+      enabled: !shouldSkipAnimation,
+    );
     Navigator.of(context).pushReplacement(pageRoute);
   }
 

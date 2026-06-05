@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../application/sync/sync_error.dart';
 import '../../application/sync/sync_types.dart';
 import '../../core/app_localization.dart';
-import '../../application/desktop/desktop_settings_window.dart';
 import '../../core/memoflow_palette.dart';
 import '../../core/sync_error_presenter.dart';
 import '../../core/top_toast.dart';
@@ -318,7 +317,7 @@ class AccountSecurityScreen extends ConsumerWidget {
         ref
             .read(devicePreferencesProvider.notifier)
             .setHasSelectedLanguage(false);
-        await requestMainWindowReopenOnboardingIfSupported();
+        // Desktop onboarding reopen removed (Android-only)
       }
 
       if (!context.mounted) return;
@@ -372,7 +371,7 @@ class AccountSecurityScreen extends ConsumerWidget {
         ref
             .read(devicePreferencesProvider.notifier)
             .setHasSelectedLanguage(false);
-        await requestMainWindowReopenOnboardingIfSupported();
+        // Desktop onboarding reopen removed (Android-only)
       }
       try {
         await sessionNotifier.removeAccount(accountKey);

@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_localization.dart';
 import '../../core/memoflow_palette.dart';
 import '../../core/top_toast.dart';
-import '../../core/windows_adaptive_surface.dart';
+
 import '../../state/settings/app_lock_provider.dart';
 import '../../i18n/strings.g.dart';
 
@@ -64,18 +64,6 @@ class PasswordLockScreen extends ConsumerWidget {
           ],
         ),
       );
-    }
-
-    if (shouldUseWindowsAdaptiveSurface(context)) {
-      await showWindowsAdaptiveSurface<void>(
-        context: context,
-        kind: WindowsAdaptiveSurfaceKind.popover,
-        anchorContext: anchorContext,
-        fallbackAlignment: Alignment.centerRight,
-        maxWidth: 360,
-        builder: buildAutoLockTimeContent,
-      );
-      return;
     }
 
     await showModalBottomSheet<void>(

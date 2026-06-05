@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/windows_adaptive_surface.dart';
+
 import '../../data/location/location_provider_bundle_factory.dart';
 import '../../data/location/location_provider_requirements_validator.dart';
 import '../../data/location/models/canonical_coordinate.dart';
@@ -140,30 +140,6 @@ Future<MemoLocation?> showLocationPickerSheetOrDialog({
   }
 
   try {
-    if (Platform.isWindows) {
-      final result = await showWindowsAdaptiveSurface<MemoLocation>(
-        context: context,
-        kind: WindowsAdaptiveSurfaceKind.largeDialog,
-        maxWidth: 960,
-        maxHeightFactor: 0.92,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
-        builder: (_) => LocationPickerDialog(
-          controller: controller,
-          mapHostController: mapHostController,
-          bundle: bundle,
-        ),
-      );
-      LocationPickerLogger.info(
-        'dialog_closed',
-        context: {
-          'saved': result != null,
-          'latitude': result?.latitude,
-          'longitude': result?.longitude,
-          'placeholder': result?.placeholder,
-        },
-      );
-      return result;
-    }
     final result = await showModalBottomSheet<MemoLocation>(
       context: context,
       isScrollControlled: true,

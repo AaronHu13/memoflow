@@ -12,7 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../application/attachments/queued_attachment_stager.dart';
 import '../../core/app_localization.dart';
 import '../../core/attachment_mime_type.dart';
-import '../../core/desktop/shortcuts.dart';
+
 import '../../core/image_thumbnail_cache.dart';
 import '../../core/markdown_editing.dart';
 import '../../core/memo_template_renderer.dart';
@@ -339,16 +339,10 @@ class _NoteInputSheetState extends ConsumerState<NoteInputSheet> {
         _applyDefaultVisibility(next);
       },
     );
-    if (isDesktopShortcutEnabled()) {
-      HardwareKeyboard.instance.addHandler(_handleDesktopEditorShortcuts);
-    }
   }
 
   @override
   void dispose() {
-    if (isDesktopShortcutEnabled()) {
-      HardwareKeyboard.instance.removeHandler(_handleDesktopEditorShortcuts);
-    }
     _draftTimer?.cancel();
     _settingsSubscription?.close();
     _controller.removeListener(_handleContentChanged);
@@ -1141,65 +1135,7 @@ class _NoteInputSheetState extends ConsumerState<NoteInputSheet> {
   }
 
   bool _handleDesktopEditorShortcuts(KeyEvent event) {
-    if (!mounted || !isDesktopShortcutEnabled()) return false;
-    final route = ModalRoute.of(context);
-    if (route != null && !route.isCurrent) return false;
-    if (!_editorFocusNode.hasFocus || _busy || event is! KeyDownEvent) {
-      return false;
-    }
-
-    final pressed = HardwareKeyboard.instance.logicalKeysPressed;
-    final bindings = normalizeDesktopShortcutBindings(
-      ref.read(devicePreferencesProvider).desktopShortcutBindings,
-    );
-    bool matches(DesktopShortcutAction action) {
-      return matchesDesktopShortcut(
-        event: event,
-        pressedKeys: pressed,
-        binding: bindings[action]!,
-      );
-    }
-
-    final primaryPressed = isPrimaryShortcutModifierPressed(pressed);
-    final shiftPressed = isShiftModifierPressed(pressed);
-    final altPressed = isAltModifierPressed(pressed);
-    final key = event.logicalKey;
-    if (matches(DesktopShortcutAction.publishMemo) ||
-        (!primaryPressed &&
-            shiftPressed &&
-            !altPressed &&
-            key == LogicalKeyboardKey.enter)) {
-      unawaited(_submitOrVoice());
-      return true;
-    }
-    if (matches(DesktopShortcutAction.bold)) {
-      _toggleBold();
-      return true;
-    }
-    if (matches(DesktopShortcutAction.underline)) {
-      _toggleUnderline();
-      return true;
-    }
-    if (matches(DesktopShortcutAction.highlight)) {
-      _toggleHighlight();
-      return true;
-    }
-    if (matches(DesktopShortcutAction.unorderedList)) {
-      _composer.toggleUnorderedList();
-      return true;
-    }
-    if (matches(DesktopShortcutAction.orderedList)) {
-      _composer.toggleOrderedList();
-      return true;
-    }
-    if (matches(DesktopShortcutAction.undo)) {
-      _undo();
-      return true;
-    }
-    if (matches(DesktopShortcutAction.redo)) {
-      _redo();
-      return true;
-    }
+    // Desktop shortcuts removed
     return false;
   }
 
@@ -1247,9 +1183,9 @@ class _NoteInputSheetState extends ConsumerState<NoteInputSheet> {
     }
 
     final pressed = HardwareKeyboard.instance.logicalKeysPressed;
-    final primaryPressed = isPrimaryShortcutModifierPressed(pressed);
-    final shiftPressed = isShiftModifierPressed(pressed);
-    final altPressed = isAltModifierPressed(pressed);
+    final primaryPressed = pressed.any((k) => k == LogicalKeyboardKey.controlLeft || k == LogicalKeyboardKey.controlRight || k == LogicalKeyboardKey.metaLeft || k == LogicalKeyboardKey.metaRight);
+    final shiftPressed = pressed.any((k) => k == LogicalKeyboardKey.shiftLeft || k == LogicalKeyboardKey.shiftRight);
+    final altPressed = pressed.any((k) => k == LogicalKeyboardKey.altLeft || k == LogicalKeyboardKey.altRight);
     final key = event.logicalKey;
     if (event is KeyDownEvent &&
         !primaryPressed &&

@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_localization.dart';
 import '../../core/memoflow_palette.dart';
 import '../../core/top_toast.dart';
-import '../../core/windows_adaptive_surface.dart';
+
 import '../../data/models/user_setting.dart';
 import '../../state/memos/memos_providers.dart';
 import '../../state/settings/device_preferences_provider.dart';
@@ -146,14 +146,6 @@ class _UserGeneralSettingsScreenState
     BuildContext context,
     WidgetBuilder builder,
   ) {
-    if (shouldUseWindowsAdaptiveSurface(context)) {
-      return showWindowsAdaptiveSurface<String>(
-        context: context,
-        kind: WindowsAdaptiveSurfaceKind.popover,
-        maxWidth: 420,
-        builder: builder,
-      );
-    }
     return showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,

@@ -16,7 +16,7 @@ import '../../state/sync/sync_coordinator_provider.dart';
 import '../../application/sync/sync_request.dart';
 import '../../core/app_localization.dart';
 import '../../core/attachment_mime_type.dart';
-import '../../core/desktop/shortcuts.dart';
+
 import '../../core/image_thumbnail_cache.dart';
 import '../../core/markdown_editing.dart';
 import '../../core/memo_template_renderer.dart';
@@ -362,9 +362,9 @@ class _MemoEditorScreenState extends ConsumerState<MemoEditorScreen> {
     }
 
     final pressed = HardwareKeyboard.instance.logicalKeysPressed;
-    final primaryPressed = isPrimaryShortcutModifierPressed(pressed);
-    final shiftPressed = isShiftModifierPressed(pressed);
-    final altPressed = isAltModifierPressed(pressed);
+    final primaryPressed = pressed.any((k) => k == LogicalKeyboardKey.controlLeft || k == LogicalKeyboardKey.controlRight || k == LogicalKeyboardKey.metaLeft || k == LogicalKeyboardKey.metaRight);
+    final shiftPressed = pressed.any((k) => k == LogicalKeyboardKey.shiftLeft || k == LogicalKeyboardKey.shiftRight);
+    final altPressed = pressed.any((k) => k == LogicalKeyboardKey.altLeft || k == LogicalKeyboardKey.altRight);
     final key = event.logicalKey;
     if (event is KeyDownEvent && key == LogicalKeyboardKey.escape) {
       if (_isPageFullscreenCompose) {

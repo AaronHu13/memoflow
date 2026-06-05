@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/memoflow_palette.dart';
 import '../../core/top_toast.dart';
-import '../../core/windows_adaptive_surface.dart';
+
 import '../../data/ai/ai_route_config.dart';
 import '../../data/repositories/ai_settings_repository.dart';
 import '../../state/settings/ai_settings_provider.dart';
@@ -178,16 +178,6 @@ class AiRouteSettingsScreen extends ConsumerWidget {
     WidgetBuilder builder, {
     BuildContext? anchorContext,
   }) {
-    if (shouldUseWindowsAdaptiveSurface(context)) {
-      return showWindowsAdaptiveSurface<AiSelectableRouteOption>(
-        context: context,
-        kind: WindowsAdaptiveSurfaceKind.popover,
-        anchorContext: anchorContext,
-        fallbackAlignment: Alignment.topLeft,
-        maxWidth: 480,
-        builder: builder,
-      );
-    }
     return showModalBottomSheet<AiSelectableRouteOption>(
       context: context,
       showDragHandle: true,

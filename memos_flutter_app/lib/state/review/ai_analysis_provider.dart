@@ -10,7 +10,6 @@ import '../system/database_provider.dart';
 final aiAnalysisRepositoryProvider = Provider<AiAnalysisRepository>((ref) {
   return AiAnalysisRepository(
     ref.watch(databaseProvider),
-    writeGateway: ref.watch(desktopDbWriteGatewayProvider),
   );
 });
 

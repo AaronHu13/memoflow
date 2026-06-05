@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../application/sync/sync_request.dart';
-import '../../core/desktop/shortcuts.dart';
+
 import '../../core/storage_read.dart';
 import '../../core/theme_colors.dart';
 import '../../data/logs/log_manager.dart';
@@ -229,10 +229,10 @@ class DevicePreferencesController extends StateNotifier<DevicePreferences> {
   void setWindowsCloseToTray(bool value) =>
       _setAndPersist(_queuedState.copyWith(windowsCloseToTray: value));
   void setDesktopShortcutBinding({
-    required DesktopShortcutAction action,
-    required DesktopShortcutBinding binding,
+    required String action,
+    required String binding,
   }) {
-    final next = Map<DesktopShortcutAction, DesktopShortcutBinding>.from(
+    final next = Map<String, String>.from(
       _queuedState.desktopShortcutBindings,
     );
     next[action] = binding;
@@ -539,7 +539,7 @@ class DevicePreferencesController extends StateNotifier<DevicePreferences> {
   void resetDesktopShortcutBindings() {
     _setAndPersist(
       _queuedState.copyWith(
-        desktopShortcutBindings: desktopShortcutDefaultBindings,
+        desktopShortcutBindings: const <String, String>{},
       ),
     );
   }

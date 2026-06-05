@@ -20,9 +20,7 @@ import '../../state/settings/workspace_preferences_provider.dart';
 import '../../state/system/session_provider.dart';
 import '../../state/memos/stats_providers.dart';
 import 'app_drawer_model.dart';
-import 'desktop/desktop_navigation_rail.dart';
-import 'desktop/desktop_navigation_sidebar.dart';
-import 'desktop/desktop_overlay_navigation_panel.dart';
+
 import '../settings/quick_qr_action.dart';
 import '../tags/tag_edit_sheet.dart';
 import '../tags/tag_tree.dart';
@@ -1110,30 +1108,13 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
       ),
     );
 
-    final renderedContent = switch (widget.viewMode) {
-      AppDrawerViewMode.expandedSidebar => DesktopNavigationSidebar(
-        model: drawerModel,
-        backgroundColor: bg,
-        child: content,
-      ),
-      AppDrawerViewMode.rail => DesktopNavigationRail(
-        model: drawerModel,
-        tagsPanelBuilder: buildRailTagsPanel,
-      ),
-      AppDrawerViewMode.overlayPanel => DesktopOverlayNavigationPanel(
-        model: drawerModel,
-      ),
-    };
+    final renderedContent = content;
 
     if (embedded) {
       return renderedContent;
     }
 
-    if (widget.viewMode == AppDrawerViewMode.expandedSidebar) {
-      return Drawer(width: width, backgroundColor: bg, child: renderedContent);
-    }
-
-    return Material(color: bg, child: renderedContent);
+    return Drawer(width: width, backgroundColor: bg, child: renderedContent);
   }
 }
 

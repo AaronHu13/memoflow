@@ -8,7 +8,6 @@ import '../../core/debug_ephemeral_storage.dart';
 import '../../core/memo_search_document_builder.dart';
 import '../../core/tags.dart';
 import 'db_write_protocol.dart';
-import 'desktop_db_write_gateway.dart';
 import 'ai_db_persistence.dart';
 import 'app_database_write_dao.dart';
 import 'collection_db_persistence.dart';
@@ -34,14 +33,11 @@ class AppDatabase {
   AppDatabase({
     String dbName = 'memos_app.db',
     String? workspaceKey,
-    DesktopDbWriteGateway? writeGateway,
   }) : _dbName = dbName,
-       _workspaceKey = workspaceKey ?? dbName,
-       _writeGateway = writeGateway;
+       _workspaceKey = workspaceKey ?? dbName;
 
   final String _dbName;
   final String _workspaceKey;
-  final DesktopDbWriteGateway? _writeGateway;
   late final AppDatabaseWriteDao _writeDao = AppDatabaseWriteDao(db: this);
   static const Object _displayTimeUnspecified = Object();
   static const _dbVersion = 32;
@@ -316,7 +312,7 @@ class AppDatabase {
     } catch (_) {}
   }
 
-  bool get _writeProxyEnabled => _writeGateway != null;
+  bool get _writeProxyEnabled => false;
 
   Future<T> _runLocalWrite<T>(Future<T> Function() action) async {
     _localWriteDepth += 1;
@@ -333,40 +329,12 @@ class AppDatabase {
     required T Function(Object? raw) decode,
     bool notifyChangedAfterRemote = true,
   }) async {
-    final gateway = _writeGateway;
-    if (gateway == null) {
-      throw StateError('Write gateway is not configured.');
-    }
-    final result = await gateway.execute<T>(
-      workspaceKey: _workspaceKey,
-      dbName: _dbName,
-      commandType: appDatabaseWriteCommandType,
-      operation: operation,
-      payload: payload,
-      localExecute: () =>
-          _executeWriteOperationLocally(operation: operation, payload: payload),
-      decode: decode,
-    );
-    if (gateway.isRemote && notifyChangedAfterRemote) {
-      _notifyChanged();
-    }
-    return result;
+    throw StateError('Write gateway is not configured.');
   }
 
   Future<Object?> executeWriteEnvelopeLocally(DbWriteEnvelope envelope) async {
     if (envelope.commandType != appDatabaseWriteCommandType) {
       throw UnsupportedError('Unsupported app database command type.');
-    }
-    final gateway = _writeGateway;
-    if (gateway is OwnerDesktopDbWriteGateway) {
-      return gateway.executeEnvelope<Object?>(
-        envelope: envelope,
-        localExecute: () => _executeWriteOperationLocally(
-          operation: envelope.operation,
-          payload: envelope.payload,
-        ),
-        decode: (raw) => raw,
-      );
     }
     return _executeWriteOperationLocally(
       operation: envelope.operation,

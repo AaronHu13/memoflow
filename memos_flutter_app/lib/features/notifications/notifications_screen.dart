@@ -1,11 +1,11 @@
 ﻿// ignore_for_file: use_build_context_synchronously
 
+import '../../core/window_manager_stub.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:window_manager/window_manager.dart';
 
 import '../../core/drawer_navigation.dart';
 import '../../core/memo_relations.dart';
@@ -23,7 +23,7 @@ import '../../state/system/notifications_provider.dart';
 import '../../state/system/session_provider.dart';
 import '../home/app_drawer.dart';
 import '../home/app_drawer_destination_builder.dart';
-import '../home/desktop/windows_desktop_page_shell.dart';
+
 import '../home/home_entry_screen.dart';
 import '../home/home_navigation_host.dart';
 import '../memos/memo_detail_screen.dart';
@@ -207,21 +207,7 @@ class NotificationsScreen extends ConsumerWidget {
         if (didPop || !shouldInterceptPop) return;
         _backToHome(context);
       },
-      child: isWindowsDesktop
-          ? WindowsDesktopPageShell(
-              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-              navigationBuilder: (viewMode, embedded) => AppDrawer(
-                selected: AppDrawerDestination.memos,
-                onSelect: (destination) => _navigate(context, destination),
-                onSelectTag: (tag) => _openTag(context, tag),
-                onOpenNotifications: () => _openNotifications(context),
-                embedded: embedded,
-                viewMode: viewMode,
-              ),
-              leadingTitle: Text(context.t.strings.legacy.msg_notifications),
-              body: pageBody,
-            )
-          : Scaffold(
+      child: Scaffold(
               drawer: useDesktopSidePane ? null : drawerPanel,
               drawerEnableOpenDragGesture: !useEmbeddedBottomNav,
               appBar: AppBar(

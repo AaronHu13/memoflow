@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../application/app/app_sync_orchestrator.dart';
-import '../../core/desktop/shortcuts.dart';
+
 import '../../data/logs/log_manager.dart';
 import '../../data/models/account.dart';
 import '../../data/models/device_preferences.dart';
@@ -86,9 +86,7 @@ class AppBootstrapController {
     final initialDebugScreenshotMode = kDebugMode
         ? _adapter.readDebugScreenshotMode(ref)
         : false;
-    final initialDevicePreferences = isDesktopShortcutEnabled()
-        ? _adapter.readDevicePreferences(ref)
-        : null;
+    final initialDevicePreferences = _adapter.readDevicePreferences(ref);
 
     reminderScheduler.setTapHandler(reminderTapHandler);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -119,15 +117,6 @@ class AppBootstrapController {
       });
     }
 
-    if (isDesktopShortcutEnabled()) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final prefs = initialDevicePreferences;
-        if (prefs != null) {
-          unawaited(registerDesktopQuickInputHotKey(prefs));
-        }
-        scheduleDesktopQuickInputIdlePrewarm();
-      });
-    }
   }
 
   void dispose() {
@@ -239,10 +228,6 @@ class AppBootstrapController {
     if (prev?.fontFamily != next.fontFamily ||
         prev?.fontFile != next.fontFile) {
       unawaited(ensureFontLoaded(next));
-    }
-    if (isDesktopShortcutEnabled() &&
-        prev?.desktopShortcutBindings != next.desktopShortcutBindings) {
-      unawaited(registerDesktopQuickInputHotKey(next));
     }
     final shouldRefreshWidgets =
         prev == null ||

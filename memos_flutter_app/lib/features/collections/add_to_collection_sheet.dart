@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_localization.dart';
-import '../../core/windows_adaptive_surface.dart';
+
 import '../../core/top_toast.dart';
 import '../../data/models/local_memo.dart';
 import '../../data/models/memo_collection.dart';
@@ -18,21 +18,12 @@ Future<void> showAddMemoToCollectionSheet({
   required LocalMemo memo,
 }) async {
   final _AddToCollectionAction? action;
-  if (shouldUseWindowsAdaptiveSurface(context)) {
-    action = await showWindowsAdaptiveSurface<_AddToCollectionAction>(
-      context: context,
-      kind: WindowsAdaptiveSurfaceKind.largeDialog,
-      maxWidth: 820,
-      builder: (_) => _AddMemoToCollectionSheet(memo: memo),
-    );
-  } else {
-    action = await showModalBottomSheet<_AddToCollectionAction>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _AddMemoToCollectionSheet(memo: memo),
-    );
-  }
+  action = await showModalBottomSheet<_AddToCollectionAction>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => _AddMemoToCollectionSheet(memo: memo),
+  );
   if (!context.mounted) return;
   if (action == _AddToCollectionAction.added) {
     showTopToast(context, context.tr(zh: '已加入合集', en: 'Added to collection'));

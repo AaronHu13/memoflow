@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import '../../core/desktop/shortcuts.dart';
+
 import '../../core/theme_colors.dart';
 import 'app_preferences.dart';
 import 'collection_reader.dart';
@@ -125,7 +125,7 @@ class DevicePreferences {
     quickInputAutoFocus: true,
     thirdPartyShareEnabled: false,
     windowsCloseToTray: true,
-    desktopShortcutBindings: desktopShortcutDefaultBindings,
+    desktopShortcutBindings: const <String, String>{},
     lastSeenAppVersion: '',
     acceptedLegalDocumentsHash: '',
     acceptedLegalDocumentsAt: '',
@@ -198,7 +198,7 @@ class DevicePreferences {
   final bool quickInputAutoFocus;
   final bool thirdPartyShareEnabled;
   final bool windowsCloseToTray;
-  final Map<DesktopShortcutAction, DesktopShortcutBinding>
+  final Map<String, String>
   desktopShortcutBindings;
   final String lastSeenAppVersion;
   final String acceptedLegalDocumentsHash;
@@ -234,10 +234,7 @@ class DevicePreferences {
     'quickInputAutoFocus': quickInputAutoFocus,
     'thirdPartyShareEnabled': thirdPartyShareEnabled,
     'windowsCloseToTray': windowsCloseToTray,
-    'desktopShortcutBindings': {
-      for (final entry in desktopShortcutBindings.entries)
-        entry.key.name: entry.value.toJson(),
-    },
+    'desktopShortcutBindings': desktopShortcutBindings,
     'lastSeenAppVersion': lastSeenAppVersion,
     'acceptedLegalDocumentsHash': acceptedLegalDocumentsHash,
     'acceptedLegalDocumentsAt': acceptedLegalDocumentsAt,
@@ -401,7 +398,7 @@ class DevicePreferences {
     bool? quickInputAutoFocus,
     bool? thirdPartyShareEnabled,
     bool? windowsCloseToTray,
-    Map<DesktopShortcutAction, DesktopShortcutBinding>? desktopShortcutBindings,
+    Map<String, String>? desktopShortcutBindings,
     String? lastSeenAppVersion,
     String? acceptedLegalDocumentsHash,
     String? acceptedLegalDocumentsAt,

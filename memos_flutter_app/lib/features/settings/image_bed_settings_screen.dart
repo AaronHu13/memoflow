@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_localization.dart';
 import '../../core/image_bed_url.dart';
-import '../../core/windows_adaptive_surface.dart';
+
 import '../../core/memoflow_palette.dart';
 import '../../data/models/image_bed_settings.dart';
 import '../../state/settings/image_bed_settings_provider.dart';
@@ -106,14 +106,6 @@ class _ImageBedSettingsScreenState
     BuildContext context,
     WidgetBuilder builder,
   ) {
-    if (shouldUseWindowsAdaptiveSurface(context)) {
-      return showWindowsAdaptiveSurface<ImageBedProvider>(
-        context: context,
-        kind: WindowsAdaptiveSurfaceKind.popover,
-        maxWidth: 420,
-        builder: builder,
-      );
-    }
     return showModalBottomSheet<ImageBedProvider>(
       context: context,
       showDragHandle: true,

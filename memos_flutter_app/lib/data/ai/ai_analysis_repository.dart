@@ -6,16 +6,13 @@ import 'package:sqflite/sqflite.dart';
 import '../db/app_database.dart';
 import '../db/app_database_write_dao.dart';
 import '../db/db_write_protocol.dart';
-import '../db/desktop_db_write_gateway.dart';
 import 'ai_analysis_models.dart';
 import '../repositories/ai_settings_repository.dart';
 
 class AiAnalysisRepository {
-  AiAnalysisRepository(this._appDatabase, {DesktopDbWriteGateway? writeGateway})
-    : _writeGateway = writeGateway;
+  AiAnalysisRepository(this._appDatabase);
 
   final AppDatabase _appDatabase;
-  final DesktopDbWriteGateway? _writeGateway;
   late final AppDatabaseWriteDao _writeDao = AppDatabaseWriteDao(
     db: _appDatabase,
   );
@@ -23,7 +20,7 @@ class AiAnalysisRepository {
 
   Future<Database> get _db => _appDatabase.db;
 
-  bool get _writeProxyEnabled => _writeGateway != null;
+  bool get _writeProxyEnabled => false;
 
   Future<T> _runLocalWrite<T>(Future<T> Function() action) async {
     _localWriteDepth += 1;
@@ -39,41 +36,13 @@ class AiAnalysisRepository {
     required Map<String, dynamic> payload,
     required T Function(Object? raw) decode,
   }) async {
-    final gateway = _writeGateway;
-    if (gateway == null) {
-      throw StateError('Write gateway is not configured.');
-    }
-    final result = await gateway.execute<T>(
-      workspaceKey: _appDatabase.workspaceKey,
-      dbName: _appDatabase.dbName,
-      commandType: aiAnalysisRepositoryWriteCommandType,
-      operation: operation,
-      payload: payload,
-      localExecute: () =>
-          _executeWriteOperationLocally(operation: operation, payload: payload),
-      decode: decode,
-    );
-    if (gateway.isRemote) {
-      _appDatabase.notifyDataChanged();
-    }
-    return result;
+    throw StateError('Write gateway is not configured.');
   }
 
   Future<Object?> executeWriteEnvelopeLocally(DbWriteEnvelope envelope) async {
     if (envelope.commandType != aiAnalysisRepositoryWriteCommandType) {
       throw UnsupportedError(
         'Unsupported AI analysis repository command type.',
-      );
-    }
-    final gateway = _writeGateway;
-    if (gateway is OwnerDesktopDbWriteGateway) {
-      return gateway.executeEnvelope<Object?>(
-        envelope: envelope,
-        localExecute: () => _executeWriteOperationLocally(
-          operation: envelope.operation,
-          payload: envelope.payload,
-        ),
-        decode: (raw) => raw,
       );
     }
     return _executeWriteOperationLocally(

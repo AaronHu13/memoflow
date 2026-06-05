@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../core/window_manager_stub.dart';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -10,16 +11,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:window_manager/window_manager.dart';
 
-import '../../application/desktop/desktop_tray_controller.dart';
-import '../../application/desktop/desktop_resizable_panel_shell.dart';
+
 import '../../application/sync/sync_feedback_presenter.dart';
 import '../../application/sync/sync_request.dart';
 import '../../application/sync/sync_types.dart';
 import '../../core/app_motion.dart';
 import '../../core/app_localization.dart';
-import '../../core/desktop/shortcuts.dart';
+
 import '../../core/drawer_navigation.dart';
 import '../../core/log_sanitizer.dart';
 import '../../core/memo_content_diagnostics.dart';
@@ -39,8 +38,7 @@ import '../../data/repositories/scene_micro_guide_repository.dart';
 import '../../state/memos/memo_composer_controller.dart';
 import '../../state/memos/memo_composer_state.dart';
 import '../../state/memos/compose_draft_provider.dart';
-import '../../state/memos/desktop_home_pane_state.dart';
-import '../../state/memos/desktop_memo_preview_session.dart';
+
 import '../../state/memos/memos_list_providers.dart';
 import '../../state/memos/memos_providers.dart';
 import '../../state/memos/note_draft_provider.dart';
@@ -84,7 +82,7 @@ import 'memo_time_adjustment_sheet.dart';
 import 'memo_versions_screen.dart';
 import 'memos_list_animated_list_controller.dart';
 import 'memos_list_audio_playback_coordinator.dart';
-import 'memos_list_desktop_shortcut_delegate.dart';
+
 import 'memos_list_diagnostics.dart';
 import 'memos_list_floating_collapse_controller.dart';
 import 'memos_list_header_controller.dart';
@@ -99,7 +97,7 @@ import 'memos_list_screen_view_state.dart';
 import 'memos_list_viewport_coordinator.dart';
 import 'widgets/memos_list_animated_memo_item.dart';
 import 'widgets/memos_list_bootstrap_import_overlay.dart';
-import 'widgets/memos_list_desktop_preview_pane.dart';
+
 import 'widgets/memos_list_floating_actions.dart';
 import 'widgets/memos_list_inline_compose_card.dart';
 import 'widgets/memos_list_memo_card.dart';
@@ -107,6 +105,196 @@ import 'widgets/memos_list_screen_body.dart';
 import 'widgets/memos_list_search_header.dart';
 import 'widgets/memos_list_search_widgets.dart';
 import '../../i18n/strings.g.dart';
+
+// Desktop stubs to satisfy references after desktop module removal.
+class DesktopHomePaneState {
+  const DesktopHomePaneState();
+  String? get selectedMemoUid => null;
+  bool get hasSelection => false;
+  DesktopHomeSecondaryPaneMode get secondaryPaneMode => DesktopHomeSecondaryPaneMode.none;
+  bool get previewVisible => false;
+  bool get editorVisible => false;
+  bool get isEditorFullscreen => false;
+  Object? get composeDraftTarget => null;
+}
+
+enum DesktopHomeSecondaryPaneMode { none, preview, compose }
+
+class DesktopHomeComposeEditMemo {
+  const DesktopHomeComposeEditMemo({this.memoUid});
+  final String? memoUid;
+}
+
+class DesktopResizablePanelRect {
+  const DesktopResizablePanelRect({this.width = 0, this.height = 0, this.left = 0, this.top = 0, this.bottom = 0});
+  final double width;
+  final double height;
+  final double left;
+  final double top;
+  final double bottom;
+  DesktopResizablePanelRect clamp({double? minWidth, double? maxWidth, double? minHeight, double? maxHeight}) => this;
+}
+
+class _DesktopHomePaneNotifier extends StateNotifier<DesktopHomePaneState> {
+  _DesktopHomePaneNotifier() : super(const DesktopHomePaneState());
+  void showPreview([String? uid]) {}
+  void selectMemo(String? uid) {}
+  void deselectMemo() {}
+  void requestMemo(Object? memo) {}
+  void restore(Object? state) {}
+  void openPreviewPane({String? selectedMemoUid}) {}
+  void showComposeNew({String? selectedMemoUid}) {}
+  void showComposeEdit(Object? target) {}
+  void closeCompose() {}
+  void restoreComposeToCentered() {}
+  void expandComposeToFullscreen() {}
+  void clear() {}
+}
+
+final desktopHomePaneStateProvider = StateNotifierProvider<_DesktopHomePaneNotifier, DesktopHomePaneState>(
+  (ref) => _DesktopHomePaneNotifier(),
+);
+
+enum DesktopMemoPreviewPhase { idle, loading, ready }
+
+class DesktopMemoPreviewSession {
+  const DesktopMemoPreviewSession();
+  DesktopMemoPreviewSessionData? get data => null;
+  LocalMemo? get requestedMemo => null;
+  LocalMemo? get memo => null;
+  DesktopMemoPreviewPhase get phase => DesktopMemoPreviewPhase.idle;
+}
+
+class DesktopMemoPreviewSessionData {
+  const DesktopMemoPreviewSessionData();
+  LocalMemo? get memo => null;
+}
+
+class DesktopMemoPreviewSessionNotifier extends StateNotifier<DesktopMemoPreviewSession> {
+  DesktopMemoPreviewSessionNotifier() : super(const DesktopMemoPreviewSession());
+  Object? get data => null;
+  Object? get requestedMemo => null;
+  Future<void> requestMemo(Object? memo) async {}
+  void prewarmMemo(Object? memo) {}
+  void clear() {}
+  void handle(Object? event) {}
+}
+
+final desktopMemoPreviewSessionProvider = StateNotifierProvider<DesktopMemoPreviewSessionNotifier, DesktopMemoPreviewSession>(
+  (ref) => DesktopMemoPreviewSessionNotifier(),
+);
+
+bool isDesktopShortcutEnabled() => false;
+
+Map<String, String> normalizeDesktopShortcutBindings(Map<String, String> bindings) => bindings;
+
+String desktopShortcutGuideBindingLabel(Map<String, String> bindings, Object action) => '';
+
+bool isPrimaryShortcutModifierPressed(Set<LogicalKeyboardKey> pressed) =>
+    pressed.any((k) => k == LogicalKeyboardKey.controlLeft || k == LogicalKeyboardKey.controlRight || k == LogicalKeyboardKey.metaLeft || k == LogicalKeyboardKey.metaRight);
+
+bool isShiftModifierPressed(Set<LogicalKeyboardKey> pressed) =>
+    pressed.any((k) => k == LogicalKeyboardKey.shiftLeft || k == LogicalKeyboardKey.shiftRight);
+
+bool isAltModifierPressed(Set<LogicalKeyboardKey> pressed) =>
+    pressed.any((k) => k == LogicalKeyboardKey.altLeft || k == LogicalKeyboardKey.altRight);
+
+enum DesktopShortcutAction { publishMemo, bold, underline, highlight, unorderedList, orderedList, undo, redo, quickRecord, quickSearch, search, shortcutOverview, toggleDrawer, focusCompose, none }
+
+enum MemosListDesktopShortcutDispatchStage { preInput, postInput, postRender, postSubmit, ignored, noMatch, matched, delegated }
+
+class DesktopTrayController {
+  static final DesktopTrayController instance = DesktopTrayController._();
+  DesktopTrayController._();
+  bool get supported => false;
+}
+
+class _DesktopShortcutDispatchResult {
+  const _DesktopShortcutDispatchResult();
+  bool get shouldLog => false;
+  bool get handled => false;
+  MemosListDesktopShortcutDispatchStage get stage => MemosListDesktopShortcutDispatchStage.ignored;
+  DesktopShortcutAction? get action => null;
+  String? get reason => null;
+  Map<String, Object?>? get extra => null;
+}
+
+class MemosListDesktopShortcutDelegate {
+  MemosListDesktopShortcutDelegate({
+    Object? bindingsResolver,
+    Object? routeActive,
+    Object? inlineEditorActive,
+    Object? traySupported,
+    Object? callbacks,
+  });
+  _DesktopShortcutDispatchResult handle(KeyEvent event, [Set<LogicalKeyboardKey>? pressed]) => const _DesktopShortcutDispatchResult();
+}
+
+class MemosListDesktopShortcutCallbacks {
+  const MemosListDesktopShortcutCallbacks({
+    Object? onMarkDesktopShortcutGuideSeen,
+    Object? onOpenShortcutOverview,
+    Object? onFocusSearch,
+    Object? onOpenQuickInput,
+    Object? onOpenQuickRecord,
+    Object? onSubmitInlineCompose,
+    Object? onToggleBold,
+    Object? onToggleUnderline,
+    Object? onToggleHighlight,
+    Object? onToggleUnorderedList,
+    Object? onToggleOrderedList,
+    Object? onUndo,
+    Object? onRedo,
+    Object? onPageNavigation,
+    Object? onOpenPasswordLock,
+    Object? onToggleSidebar,
+    Object? onRefresh,
+    Object? onBackHome,
+    Object? onOpenSettings,
+    Object? onToggleMemoFlowVisibility,
+  });
+}
+
+class DesktopResizablePanelShell extends StatelessWidget {
+  const DesktopResizablePanelShell({
+    super.key,
+    required this.child,
+    this.rect,
+    this.viewportSize,
+    this.minWidth,
+    this.maxWidth,
+    this.minHeight,
+    this.maxHeight,
+    this.hitZoneExtent,
+    this.boundaryInsets,
+    this.onChanged,
+    this.onChangeEnd,
+    this.onRectChanged,
+  });
+  final Widget child;
+  final DesktopResizablePanelRect? rect;
+  final Size? viewportSize;
+  final double? minWidth;
+  final double? maxWidth;
+  final double? minHeight;
+  final double? maxHeight;
+  final double? hitZoneExtent;
+  final Object? boundaryInsets;
+  final void Function(DesktopResizablePanelRect)? onChanged;
+  final void Function(DesktopResizablePanelRect)? onChangeEnd;
+  final void Function(DesktopResizablePanelRect)? onRectChanged;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+Widget MemosListDesktopPreviewPane({
+  Object? session,
+  Object? selectedMemo,
+  bool? isVisible,
+  void Function()? onClose,
+  void Function()? onEditMemo,
+}) => const SizedBox.shrink();
 
 class MemosListScreen extends ConsumerStatefulWidget {
   const MemosListScreen({
@@ -2261,6 +2449,7 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
         MemosListDesktopShortcutDispatchStage.noMatch => 'no_match',
         MemosListDesktopShortcutDispatchStage.matched => 'matched',
         MemosListDesktopShortcutDispatchStage.delegated => 'delegated',
+        _ => 'unknown',
       };
       _logDesktopShortcutEvent(
         stage: stage,

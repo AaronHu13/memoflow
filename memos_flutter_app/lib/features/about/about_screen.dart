@@ -1,11 +1,9 @@
-import 'package:window_manager/window_manager.dart';
 import 'package:flutter/material.dart';
 import '../../core/drawer_navigation.dart';
 import '../../core/memoflow_palette.dart';
 import '../../core/platform_layout.dart';
 import '../home/app_drawer.dart';
 import '../home/app_drawer_destination_builder.dart';
-import '../home/desktop/windows_desktop_page_shell.dart';
 import '../home/home_entry_screen.dart';
 import '../home/home_navigation_host.dart';
 import '../memos/memos_list_screen.dart';
@@ -80,11 +78,8 @@ class AboutScreen extends StatelessWidget {
     final bg = isDark
         ? MemoFlowPalette.backgroundDark
         : MemoFlowPalette.backgroundLight;
-    final platform = Theme.of(context).platform;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final useDesktopSidePane = shouldUseDesktopSidePaneLayout(screenWidth);
-    final isWindowsDesktop = platform == TargetPlatform.windows;
-    final enableWindowsDragToMove = isWindowsDesktop;
     final useEmbeddedBottomNav =
         presentation == HomeScreenPresentation.embeddedBottomNav;
     final drawerPanel = AppDrawer(
@@ -101,27 +96,7 @@ class AboutScreen extends StatelessWidget {
         if (didPop || useEmbeddedBottomNav) return;
         _backToAllMemos(context);
       },
-      child: isWindowsDesktop
-          ? WindowsDesktopPageShell(
-              backgroundColor: bg,
-              navigationBuilder: (viewMode, embedded) => AppDrawer(
-                selected: AppDrawerDestination.about,
-                onSelect: (d) => _navigate(context, d),
-                onSelectTag: (t) => _openTag(context, t),
-                onOpenNotifications: () => _openNotifications(context),
-                embedded: embedded,
-                viewMode: viewMode,
-              ),
-              leadingTitle: Text(
-                context.t.strings.legacy.msg_about,
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-              body: pageBody,
-            )
-          : Scaffold(
+      child: Scaffold(
               backgroundColor: bg,
               drawer: useDesktopSidePane ? null : drawerPanel,
               appBar: AppBar(
@@ -129,18 +104,12 @@ class AboutScreen extends StatelessWidget {
                 elevation: 0,
                 scrolledUnderElevation: 0,
                 surfaceTintColor: Colors.transparent,
-                flexibleSpace: enableWindowsDragToMove
-                    ? const DragToMoveArea(child: SizedBox.expand())
-                    : null,
                 leading: IconButton(
                   tooltip: context.t.strings.legacy.msg_back,
                   icon: const Icon(Icons.arrow_back),
                   onPressed: () => _backToAllMemos(context),
                 ),
-                title: IgnorePointer(
-                  ignoring: enableWindowsDragToMove,
-                  child: Text(context.t.strings.legacy.msg_about),
-                ),
+                title: Text(context.t.strings.legacy.msg_about),
                 centerTitle: false,
               ),
               body: useDesktopSidePane

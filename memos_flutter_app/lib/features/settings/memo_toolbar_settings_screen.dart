@@ -1,13 +1,11 @@
 import 'dart:async';
 
-import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/desktop_quick_input_channel.dart';
-import '../../core/desktop_runtime_role.dart';
+
 import '../../core/memoflow_palette.dart';
 import '../../i18n/strings.g.dart';
 import '../../state/settings/workspace_preferences_provider.dart';
@@ -25,7 +23,7 @@ class MemoToolbarSettingsScreen extends ConsumerWidget {
       ),
     );
     final notifier = ref.read(currentWorkspacePreferencesProvider.notifier);
-    final runtimeRole = ref.read(desktopRuntimeRoleProvider);
+    const runtimeRole = null;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final backgroundColor = isDark
         ? MemoFlowPalette.backgroundDark
@@ -219,18 +217,9 @@ String _toolbarItemKeySuffix(MemoToolbarItemId item) {
 }
 
 Future<void> _notifyDesktopToolbarPreferencesChanged(
-  DesktopRuntimeRole runtimeRole,
+  Object? runtimeRole,
 ) async {
-  if (kIsWeb || runtimeRole != DesktopRuntimeRole.desktopSettings) {
-    return;
-  }
-  try {
-    await DesktopMultiWindow.invokeMethod(
-      0,
-      desktopMainReloadPreferencesMethod,
-      null,
-    );
-  } catch (_) {}
+  // Desktop multi-window support removed - no-op.
 }
 
 class _ToolbarDraggable extends StatelessWidget {

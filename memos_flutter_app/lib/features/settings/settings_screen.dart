@@ -1,14 +1,14 @@
 import 'dart:convert';
 
+import '../../core/window_manager_stub.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:window_manager/window_manager.dart';
 
 import '../../core/app_localization.dart';
-import '../../application/desktop/desktop_settings_window.dart';
+
 import '../../core/drawer_navigation.dart';
 import '../../core/memoflow_palette.dart';
 import '../../core/url.dart';
@@ -19,7 +19,7 @@ import '../../state/system/session_provider.dart';
 import '../home/app_drawer.dart';
 import '../home/app_drawer_destination_builder.dart';
 import '../home/app_drawer_menu_button.dart';
-import '../home/desktop/windows_desktop_page_shell.dart';
+
 import '../home/home_entry_screen.dart';
 import '../home/home_navigation_host.dart';
 import '../memos/memos_list_screen.dart';
@@ -37,12 +37,11 @@ import 'laboratory_screen.dart';
 import 'password_lock_screen.dart';
 import 'preferences_settings_screen.dart';
 import 'user_guide_screen.dart';
-import 'windows_related_settings_screen.dart';
+
 import 'widgets_screen.dart';
 import '../../i18n/strings.g.dart';
 
-class SettingsScreen extends ConsumerWidget
-    implements DesktopSettingsWindowRouteIntent {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({
     super.key,
     this.onRequestClose,
@@ -352,11 +351,7 @@ class SettingsScreen extends ConsumerWidget
                     textMuted: textMuted,
                     onTap: () {
                       haptic();
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const WindowsRelatedSettingsScreen(),
-                        ),
-                      );
+                      // Windows-related settings removed
                     },
                   ),
                 _SettingRow(
@@ -538,39 +533,7 @@ class SettingsScreen extends ConsumerWidget
         if (didPop || useEmbeddedBottomNav) return;
         _close(context);
       },
-      child: isWindowsDesktop && showAppBar
-          ? WindowsDesktopPageShell(
-              backgroundColor: bg,
-              navigationBuilder: (viewMode, embedded) => AppDrawer(
-                selected: AppDrawerDestination.settings,
-                onSelect: (destination) => _navigate(context, destination),
-                onSelectTag: (tag) => _openTag(context, tag),
-                onOpenNotifications: () => _openNotifications(context),
-                embedded: embedded,
-                viewMode: viewMode,
-              ),
-              leadingTitle: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (!useEmbeddedBottomNav) ...[
-                    IconButton(
-                      tooltip: context.t.strings.legacy.msg_close,
-                      icon: const Icon(Icons.close),
-                      onPressed: () => _close(context),
-                    ),
-                    const SizedBox(width: 4),
-                  ],
-                  Flexible(
-                    child: Text(
-                      context.t.strings.legacy.msg_settings,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-              body: pageBody,
-            )
-          : Scaffold(
+      child: Scaffold(
               backgroundColor: bg,
               drawer: drawerPanel,
               drawerEnableOpenDragGesture: !useEmbeddedBottomNav,

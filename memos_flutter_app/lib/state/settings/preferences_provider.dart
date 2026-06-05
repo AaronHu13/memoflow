@@ -10,7 +10,7 @@ import '../sync/sync_coordinator_provider.dart';
 import '../../application/sync/sync_request.dart';
 import '../../core/storage_read.dart';
 import '../../core/debug_ephemeral_storage.dart';
-import '../../core/desktop/shortcuts.dart';
+
 import '../../core/hash.dart';
 import '../../core/theme_colors.dart';
 import '../../data/models/app_preferences.dart';
@@ -433,10 +433,10 @@ class AppPreferencesController extends StateNotifier<AppPreferences> {
   void setWindowsCloseToTray(bool v) =>
       _setAndPersist(state.copyWith(windowsCloseToTray: v));
   void setDesktopShortcutBinding({
-    required DesktopShortcutAction action,
-    required DesktopShortcutBinding binding,
+    required String action,
+    required String binding,
   }) {
-    final next = Map<DesktopShortcutAction, DesktopShortcutBinding>.from(
+    final next = Map<String, String>.from(
       state.desktopShortcutBindings,
     );
     next[action] = binding;
@@ -445,7 +445,7 @@ class AppPreferencesController extends StateNotifier<AppPreferences> {
 
   void resetDesktopShortcutBindings() {
     _setAndPersist(
-      state.copyWith(desktopShortcutBindings: desktopShortcutDefaultBindings),
+      state.copyWith(desktopShortcutBindings: const <String, String>{}),
     );
   }
 

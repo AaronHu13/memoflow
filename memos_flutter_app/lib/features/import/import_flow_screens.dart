@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +10,6 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/app_localization.dart';
-import '../../core/desktop_quick_input_channel.dart';
 import '../../core/memoflow_palette.dart';
 import '../../core/top_toast.dart';
 import '../../state/sync/sync_coordinator_provider.dart';
@@ -464,15 +462,6 @@ class _ImportRunScreenState extends ConsumerState<ImportRunScreen> {
               );
               container.read(homeLoadingOverlayForceProvider.notifier).state =
                   true;
-              if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-                unawaited(
-                  DesktopMultiWindow.invokeMethod(
-                    0,
-                    desktopHomeShowLoadingOverlayMethod,
-                    null,
-                  ).catchError((_) {}),
-                );
-              }
               Navigator.of(resultContext).popUntil((route) => route.isFirst);
             },
             onViewImported: () => Navigator.of(resultContext).push(

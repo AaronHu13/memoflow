@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../../core/window_manager_stub.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -8,10 +9,9 @@ import 'package:intl/intl.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:window_manager/window_manager.dart';
 
 import '../../core/drawer_navigation.dart';
-import '../../core/desktop_window_controls.dart';
+
 import '../../core/platform_layout.dart';
 import '../../core/top_toast.dart';
 import '../../core/url.dart';
@@ -22,7 +22,7 @@ import '../../state/memos/memos_providers.dart';
 import '../../state/system/session_provider.dart';
 import '../home/app_drawer.dart';
 import '../home/app_drawer_destination_builder.dart';
-import '../home/desktop/windows_desktop_page_shell.dart';
+
 import '../home/app_drawer_menu_button.dart';
 import '../home/home_navigation_host.dart';
 import '../memos/attachment_video_screen.dart';
@@ -868,38 +868,7 @@ class _ResourcesScreenState extends ConsumerState<ResourcesScreen> {
         if (didPop || !shouldInterceptPop) return;
         _backToAllMemos(context);
       },
-      child: isWindowsDesktop
-          ? WindowsDesktopPageShell(
-              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-              navigationBuilder: (viewMode, embedded) => AppDrawer(
-                selected: AppDrawerDestination.resources,
-                onSelect: (d) => _navigate(context, d),
-                onSelectTag: (t) => _openTag(context, t),
-                onOpenNotifications: () => _openNotifications(context),
-                embedded: embedded,
-                viewMode: viewMode,
-              ),
-              leadingTitle: Text(
-                context.t.strings.legacy.msg_attachments,
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              body: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: kMemoFlowDesktopContentMaxWidth,
-                    ),
-                    child: pageBody,
-                  ),
-                ),
-              ),
-            )
-          : Scaffold(
+      child: Scaffold(
               drawer: useDesktopSidePane ? null : drawerPanel,
               drawerEnableOpenDragGesture:
                   widget.presentation !=
@@ -934,7 +903,6 @@ class _ResourcesScreenState extends ConsumerState<ResourcesScreen> {
                   ),
                 ),
                 actions: [
-                  if (enableWindowsDragToMove) const DesktopWindowControls(),
                 ],
               ),
               body: (() {

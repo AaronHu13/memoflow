@@ -14,14 +14,14 @@ import '../../../i18n/strings.g.dart';
 import '../../../state/memos/memos_providers.dart';
 import '../../home/app_drawer.dart';
 import '../../home/app_drawer_menu_button.dart';
-import '../../home/desktop/windows_desktop_page_shell.dart';
+
 import '../home_quick_actions.dart';
 import '../memos_list_floating_collapse_controller.dart';
 import '../memos_list_screen_view_state.dart';
 import 'floating_collapse_button.dart';
 import 'memos_list_floating_actions.dart';
 import 'memos_list_search_widgets.dart';
-import 'memos_list_windows_desktop_title_bar.dart';
+
 
 typedef MemosListAnimatedItemBuilder =
     Widget Function(
@@ -32,6 +32,28 @@ typedef MemosListAnimatedItemBuilder =
 
 typedef DesktopDrawerPanelBuilder =
     Widget Function(AppDrawerViewMode viewMode, bool embedded);
+
+/// Stub for removed desktop motion spec.
+class WindowsDesktopSecondaryPaneMotionSpec {
+  const WindowsDesktopSecondaryPaneMotionSpec({
+    this.resizeDuration = Duration.zero,
+    this.surfaceEnterDuration = Duration.zero,
+    this.surfaceExitDuration = Duration.zero,
+    this.resizeCurve = Curves.linear,
+    this.surfaceEnterCurve = Curves.linear,
+    this.surfaceExitCurve = Curves.linear,
+    this.surfaceEntryOffset = Offset.zero,
+    this.surfaceEntryScale = 1.0,
+  });
+  final Duration resizeDuration;
+  final Duration surfaceEnterDuration;
+  final Duration surfaceExitDuration;
+  final Curve resizeCurve;
+  final Curve surfaceEnterCurve;
+  final Curve surfaceExitCurve;
+  final Offset surfaceEntryOffset;
+  final double surfaceEntryScale;
+}
 
 const WindowsDesktopSecondaryPaneMotionSpec _desktopMemoPreviewPaneMotionSpec =
     WindowsDesktopSecondaryPaneMotionSpec(
@@ -1069,67 +1091,11 @@ class MemosListScreenBody extends StatelessWidget {
       );
     }();
 
-    if (isWindowsDesktop && desktopDrawerPanelBuilder != null) {
-      return WindowsDesktopPageShell(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        navigationBuilder: desktopDrawerPanelBuilder!,
-        leadingTitle: data.enableTitleMenu
-            ? titleChild
-            : IgnorePointer(child: titleChild),
-        center: searchFieldChild,
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: windowsDesktopTrailingActions,
-        ),
-        body: desktopBodyContent,
-        secondaryPane: desktopPreviewPane,
-        secondaryPaneVisible: showDesktopPreview,
-        secondaryPaneWidth: desktopPreviewPaneWidth,
-        secondaryPaneMotionSpec: _desktopMemoPreviewPaneMotionSpec,
-        onSecondaryPaneWidthChanged: onDesktopPreviewPaneWidthChanged,
-        modalSurface: desktopEditorModalSurface,
-        modalSurfaceVisible: desktopEditorModalVisible,
-      );
-    }
-
     final drawerOpenDragEnabled =
         data.enableDrawerOpenDragGesture &&
         !data.viewState.layout.useDesktopSidePane &&
         !data.searching;
-    final scaffoldBody =
-        data.viewState.layout.useWindowsDesktopHeader && !data.searching
-        ? Column(
-            children: [
-              MemosListWindowsDesktopTitleBar(
-                isDark: isDark,
-                showPillActions: data.viewState.layout.showHeaderPillActions,
-                windowsHeaderSearchExpanded: data.windowsHeaderSearchExpanded,
-                enableHomeSort: data.viewState.query.enableHomeSort,
-                enableSearch: data.enableSearch,
-                screenshotModeEnabled: data.screenshotModeEnabled,
-                desktopWindowMaximized: data.desktopWindowMaximized,
-                debugApiVersionText: data.debugApiVersionText,
-                titleChild: data.enableTitleMenu
-                    ? titleChild
-                    : IgnorePointer(child: titleChild),
-                searchFieldChild: searchFieldChild,
-                sortButton: sortButton,
-                onToggleSearch: onToggleWindowsHeaderSearch,
-                quickActions: quickActions,
-                onMinimize: onMinimize,
-                onToggleMaximize: onToggleMaximize,
-                onClose: onClose,
-                searchTooltip: context.t.strings.legacy.msg_search,
-                cancelTooltip: context.t.strings.legacy.msg_cancel_2,
-                minimizeTooltip: context.t.strings.legacy.msg_minimize,
-                maximizeTooltip: context.t.strings.legacy.msg_maximize,
-                restoreTooltip: context.t.strings.legacy.msg_restore_window,
-                closeTooltip: context.t.strings.legacy.msg_close,
-              ),
-              Expanded(child: bodyContent),
-            ],
-          )
-        : bodyContent;
+    final scaffoldBody = bodyContent;
 
     return Scaffold(
       key: scaffoldKey,

@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import '../../core/window_manager_stub.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -9,10 +10,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:window_manager/window_manager.dart';
 
 import '../../core/app_localization.dart';
-import '../../core/desktop_window_controls.dart';
+
 import '../../core/drawer_navigation.dart';
 import '../../core/log_sanitizer.dart';
 import '../../core/memoflow_palette.dart';
@@ -29,7 +29,7 @@ import '../../data/models/local_memo.dart';
 import '../../state/memos/memo_mutation_service.dart';
 import '../home/app_drawer.dart';
 import '../home/app_drawer_destination_builder.dart';
-import '../home/desktop/windows_desktop_page_shell.dart';
+
 import '../home/app_drawer_menu_button.dart';
 import '../home/home_navigation_host.dart';
 import '../memos/memo_detail_screen.dart';
@@ -822,7 +822,6 @@ class _AiSummaryScreenState extends ConsumerState<AiSummaryScreen> {
           icon: Icon(Icons.history_rounded, color: textMain),
           onPressed: _openInsightHistory,
         ),
-        if (enableWindowsDragToMove) const DesktopWindowControls(),
       ],
       flexibleSpace: enableWindowsDragToMove
           ? const DragToMoveArea(child: SizedBox.expand())
@@ -986,25 +985,7 @@ class _AiSummaryScreenState extends ConsumerState<AiSummaryScreen> {
         if (didPop || !shouldInterceptPop) return;
         _backToAllMemos(context);
       },
-      child: isWindowsDesktop
-          ? WindowsDesktopPageShell(
-              backgroundColor: bg,
-              navigationBuilder: (viewMode, embedded) => AppDrawer(
-                selected: AppDrawerDestination.aiSummary,
-                onSelect: (d) => _navigate(context, d),
-                onSelectTag: (t) => _openTag(context, t),
-                onOpenNotifications: () => _openNotifications(context),
-                embedded: embedded,
-                viewMode: viewMode,
-              ),
-              leadingTitle: Text(context.t.strings.legacy.msg_ai_summary),
-              trailing: _buildWindowsTitleBarActions(
-                isReport: isReport,
-                textMain: textMain,
-              ),
-              body: pageBody,
-            )
-          : Scaffold(
+      child: Scaffold(
               backgroundColor: bg,
               drawer: useDesktopSidePane ? null : drawerPanel,
               drawerEnableOpenDragGesture:

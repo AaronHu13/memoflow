@@ -45,7 +45,7 @@ import 'package:memos_flutter_app/data/repositories/memo_template_settings_repos
 import 'package:memos_flutter_app/data/repositories/scene_micro_guide_repository.dart';
 import 'package:memos_flutter_app/data/repositories/webdav_backup_state_repository.dart';
 import 'package:memos_flutter_app/features/home/home_navigation_host.dart';
-import 'package:memos_flutter_app/application/desktop/desktop_resizable_panel_shell.dart';
+
 import 'package:memos_flutter_app/features/memos/memos_list_floating_collapse_controller.dart';
 import 'package:memos_flutter_app/features/memos/memos_list_screen.dart';
 import 'package:memos_flutter_app/features/memos/memos_list_route_delegate.dart';
@@ -59,8 +59,7 @@ import 'package:memos_flutter_app/features/share/share_inline_image_content.dart
 import 'package:memos_flutter_app/features/voice/voice_record_screen.dart';
 import 'package:memos_flutter_app/i18n/strings.g.dart';
 import 'package:memos_flutter_app/state/memos/memos_list_providers.dart';
-import 'package:memos_flutter_app/state/memos/desktop_memo_preview_session.dart';
-import 'package:memos_flutter_app/state/memos/desktop_home_pane_state.dart';
+
 import 'package:memos_flutter_app/state/memos/memos_providers.dart';
 import 'package:memos_flutter_app/state/memos/sync_queue_provider.dart';
 import 'package:memos_flutter_app/state/settings/location_settings_provider.dart';
@@ -320,7 +319,7 @@ void main() {
     var previewSession = container.read(desktopMemoPreviewSessionProvider);
     expect(paneFinder, findsOneWidget);
     expect(previewSession.phase, DesktopMemoPreviewPhase.ready);
-    expect(previewSession.data?.memo.uid, 'memo-1');
+    expect(previewSession.data?.memo?.uid, 'memo-1');
 
     await tester.tap(find.byType(MemoListCard).at(1));
     await tester.pump();
@@ -346,7 +345,7 @@ void main() {
 
     previewSession = container.read(desktopMemoPreviewSessionProvider);
     expect(previewSession.phase, DesktopMemoPreviewPhase.ready);
-    expect(previewSession.data?.memo.uid, 'memo-2');
+    expect(previewSession.data?.memo?.uid, 'memo-2');
     expect(previewText('Second desktop preview memo'), findsOneWidget);
 
     await tester.tap(
@@ -1853,14 +1852,14 @@ void main() {
       find.byType(DesktopResizablePanelShell),
     );
     final updatedRect = DesktopResizablePanelRect(
-      left: shell.rect.left + 56,
-      top: shell.rect.top + 36,
-      width: shell.rect.width - 56,
-      height: shell.rect.height - 36,
+      left: shell.rect!.left + 56,
+      top: shell.rect!.top + 36,
+      width: shell.rect!.width - 56,
+      height: shell.rect!.height - 36,
     );
 
-    shell.onChanged(updatedRect);
-    shell.onChangeEnd(updatedRect);
+    shell.onChanged!(updatedRect);
+    shell.onChangeEnd!(updatedRect);
     await _pumpScreenFrames(tester);
 
     final savedLayout = devicePrefsRepo.stored.homeInlineComposePanelLayout;
@@ -1960,8 +1959,8 @@ void main() {
     expect(restoredTopLeftRect.top, greaterThan(2));
     expect(restoredRightRect.right, lessThanOrEqualTo(900));
     expect(
-      shell.viewportSize.height,
-      greaterThanOrEqualTo(shell.rect.bottom + shell.hitZoneExtent),
+      shell.viewportSize!.height,
+      greaterThanOrEqualTo(shell.rect!.bottom + shell.hitZoneExtent!),
     );
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -1993,7 +1992,7 @@ void main() {
       find.byType(DesktopResizablePanelShell),
     );
 
-    expect(shell.viewportSize.width, greaterThan(980));
+    expect(shell.viewportSize!.width, greaterThan(980));
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

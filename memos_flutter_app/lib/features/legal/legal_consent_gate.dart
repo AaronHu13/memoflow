@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../application/desktop/desktop_exit_coordinator.dart';
+
 import '../../application/legal/legal_consent_policy.dart';
 import '../../core/memoflow_palette.dart';
 import '../../data/models/device_preferences.dart';
@@ -160,12 +160,6 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
   }
 
   Future<void> _exitApp() async {
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
-      await DesktopExitCoordinator.requestExit(
-        reason: 'legal_consent_declined',
-      );
-      return;
-    }
     await SystemNavigator.pop();
   }
 

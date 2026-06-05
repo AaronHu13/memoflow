@@ -21,7 +21,7 @@ import '../../state/system/session_provider.dart';
 import '../home/app_drawer.dart';
 import '../home/app_drawer_destination_builder.dart';
 import '../home/app_drawer_menu_button.dart';
-import '../home/desktop/windows_desktop_page_shell.dart';
+
 import '../home/home_entry_screen.dart';
 import '../home/home_navigation_host.dart';
 import '../memos/memos_list_screen.dart';
@@ -408,110 +408,7 @@ class _CollectionsScreenState extends ConsumerState<CollectionsScreen> {
             SingleActivator(LogicalKeyboardKey.keyR, meta: true): () =>
                 _openReorderSheet(context, reorderItems),
         },
-        child: isWindowsDesktop
-            ? WindowsDesktopPageShell(
-                backgroundColor: bg,
-                navigationBuilder: (viewMode, embedded) => AppDrawer(
-                  selected: AppDrawerDestination.collections,
-                  onSelect: (destination) => _navigate(context, destination),
-                  onSelectTag: (tag) => _openTag(context, tag),
-                  onOpenNotifications: () => _openNotifications(context),
-                  embedded: embedded,
-                  viewMode: viewMode,
-                ),
-                leadingTitle: Text(context.t.strings.collections.title),
-                center: _searchExpanded
-                    ? Container(
-                        key: const ValueKey<String>('search-field'),
-                        height: 40,
-                        alignment: Alignment.center,
-                        child: TextField(
-                          controller: _searchController,
-                          focusNode: _searchFocusNode,
-                          onChanged: (_) => setState(() {}),
-                          autofocus: true,
-                          textInputAction: TextInputAction.search,
-                          decoration: InputDecoration(
-                            hintText:
-                                context.t.strings.collections.searchCollections,
-                            border: InputBorder.none,
-                            isDense: true,
-                          ),
-                        ),
-                      )
-                    : null,
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: _searchExpanded
-                      ? [
-                          IconButton(
-                            tooltip: _searchController.text.trim().isEmpty
-                                ? context.t.strings.legacy.msg_close_search
-                                : context.t.strings.legacy.msg_clear_2,
-                            onPressed: _collapseSearch,
-                            icon: const Icon(Icons.close_rounded),
-                          ),
-                        ]
-                      : [
-                          IconButton(
-                            key: const ValueKey<String>('search-button'),
-                            tooltip:
-                                context.t.strings.collections.searchCollections,
-                            onPressed: _expandSearch,
-                            icon: const Icon(Icons.search_rounded),
-                          ),
-                          PopupMenuButton<_CollectionsFilter>(
-                            tooltip: _filterTooltip(context),
-                            icon: Icon(
-                              _filter == _CollectionsFilter.all
-                                  ? Icons.filter_list_rounded
-                                  : Icons.filter_alt_rounded,
-                            ),
-                            initialValue: _filter,
-                            onSelected: (value) {
-                              setState(() => _filter = value);
-                            },
-                            itemBuilder: (context) => [
-                              for (final filter in _CollectionsFilter.values)
-                                PopupMenuItem<_CollectionsFilter>(
-                                  value: filter,
-                                  child: Row(
-                                    children: [
-                                      if (filter == _filter)
-                                        const Padding(
-                                          padding: EdgeInsets.only(right: 8),
-                                          child: Icon(
-                                            Icons.check_rounded,
-                                            size: 18,
-                                          ),
-                                        )
-                                      else
-                                        const SizedBox(width: 26),
-                                      Text(_filterLabel(context, filter)),
-                                    ],
-                                  ),
-                                ),
-                            ],
-                          ),
-                          IconButton(
-                            tooltip: context.t.strings.collections.reorderShelf,
-                            onPressed: reorderItems.length < 2
-                                ? null
-                                : () =>
-                                      _openReorderSheet(context, reorderItems),
-                            icon: const Icon(Icons.reorder_rounded),
-                          ),
-                          IconButton(
-                            tooltip:
-                                context.t.strings.collections.createCollection,
-                            onPressed: () => _openEditor(context),
-                            icon: const Icon(Icons.add_rounded),
-                          ),
-                        ],
-                ),
-                body: body,
-              )
-            : Scaffold(
+        child: Scaffold(
                 backgroundColor: bg,
                 drawer: useDesktopSidePane ? null : drawerPanel,
                 appBar: AppBar(

@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_localization.dart';
 import '../../core/memoflow_palette.dart';
 import '../../core/top_toast.dart';
-import '../../core/windows_adaptive_surface.dart';
+
 import '../../data/models/personal_access_token.dart';
 import '../../state/memos/memos_providers.dart';
 import '../../state/settings/personal_access_token_repository_provider.dart';
@@ -164,14 +164,6 @@ class _ApiPluginsScreenState extends ConsumerState<ApiPluginsScreen> {
       );
     }
 
-    if (shouldUseWindowsAdaptiveSurface(context)) {
-      return showWindowsAdaptiveSurface<_TokenExpiration>(
-        context: context,
-        kind: WindowsAdaptiveSurfaceKind.popover,
-        maxWidth: 420,
-        builder: expirationContent,
-      );
-    }
     return showModalBottomSheet<_TokenExpiration>(
       context: context,
       showDragHandle: true,
@@ -245,13 +237,6 @@ class _ApiPluginsScreenState extends ConsumerState<ApiPluginsScreen> {
       );
     }
 
-    if (shouldUseWindowsAdaptiveSurface(context)) {
-      return showWindowsAdaptiveSurface<void>(
-        context: context,
-        maxWidth: 560,
-        builder: tokenContent,
-      );
-    }
     return showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,

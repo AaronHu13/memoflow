@@ -1,5 +1,6 @@
 // ignore_for_file: unused_element
 
+import '../../core/window_manager_stub.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -9,11 +10,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:window_manager/window_manager.dart';
 
 import '../../core/app_localization.dart';
 import '../../core/attachment_toast.dart';
-import '../../core/desktop_window_controls.dart';
+
 import '../../core/drawer_navigation.dart';
 import '../../core/memo_relations.dart';
 import '../../core/memoflow_palette.dart';
@@ -32,7 +32,7 @@ import '../../state/settings/workspace_preferences_provider.dart';
 import '../../state/system/session_provider.dart';
 import '../home/app_drawer.dart';
 import '../home/app_drawer_destination_builder.dart';
-import '../home/desktop/windows_desktop_page_shell.dart';
+
 import '../home/home_navigation_host.dart';
 import '../home/app_drawer_menu_button.dart';
 import '../memos/memo_detail_screen.dart';
@@ -1687,42 +1687,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         if (didPop || !shouldInterceptPop) return;
         _backToAllMemos(context);
       },
-      child: isWindowsDesktop
-          ? WindowsDesktopPageShell(
-              backgroundColor: bg,
-              navigationBuilder: (viewMode, embedded) => AppDrawer(
-                selected: AppDrawerDestination.explore,
-                onSelect: (d) => _navigate(context, d),
-                onSelectTag: (t) => _openTag(context, t),
-                onOpenNotifications: () => _openNotifications(context),
-                embedded: embedded,
-                viewMode: viewMode,
-              ),
-              leadingTitle: Text(
-                context.t.strings.legacy.msg_explore,
-                style: TextStyle(fontWeight: FontWeight.w700, color: textMain),
-              ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: showSearchBar
-                        ? context.t.strings.legacy.msg_close_search
-                        : context.t.strings.legacy.msg_search,
-                    icon: Icon(
-                      showSearchBar ? Icons.close : Icons.search,
-                      color: textMain,
-                    ),
-                    onPressed: _toggleSearch,
-                  ),
-                ],
-              ),
-              body: desktopBodyContent,
-              secondaryPane: supportsDesktopPreviewPane ? previewPane : null,
-              secondaryPaneVisible: previewPaneVisible,
-              secondaryPaneWidth: previewPaneWidth,
-            )
-          : Scaffold(
+      child: Scaffold(
               backgroundColor: bg,
               drawer: useDesktopSidePane ? null : drawerPanel,
               drawerEnableOpenDragGesture:
@@ -1767,7 +1732,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                     ),
                     onPressed: _toggleSearch,
                   ),
-                  if (enableWindowsDragToMove) const DesktopWindowControls(),
                 ],
               ),
               body: useDesktopSidePane

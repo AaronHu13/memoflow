@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../../data/location/location_provider_bundle.dart';
 import '../../data/location/models/canonical_coordinate.dart';
 import 'platform/mobile_embedded_map_host.dart';
-import 'platform/windows_embedded_map_host.dart';
+
 import 'location_picker_logger.dart';
 
 enum EmbeddedMapEventType { ready, cameraIdle, tap, error }
@@ -167,9 +167,6 @@ class EmbeddedMapHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (Platform.isWindows) {
-      return WindowsEmbeddedMapHost(controller: controller, bundle: bundle);
-    }
     return MobileEmbeddedMapHost(controller: controller, bundle: bundle);
   }
 }

@@ -1,12 +1,12 @@
 import 'dart:async';
+import '../../core/window_manager_stub.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:window_manager/window_manager.dart';
 
-import '../../core/desktop_window_controls.dart';
+
 import '../../core/memoflow_palette.dart';
 import '../../data/ai/ai_analysis_models.dart';
 import '../../state/review/ai_analysis_provider.dart';
@@ -153,7 +153,7 @@ class _AiInsightHistoryScreenState
             style: TextStyle(fontWeight: FontWeight.w700, color: textMain),
           ),
         ),
-        actions: [if (enableWindowsDragToMove) const DesktopWindowControls()],
+        actions: [],
       ),
       body: FutureBuilder<List<AiSavedAnalysisHistoryEntry>>(
         future: _historyFuture,

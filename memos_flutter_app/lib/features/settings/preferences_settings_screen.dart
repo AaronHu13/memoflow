@@ -10,7 +10,7 @@ import '../../core/memoflow_palette.dart';
 import '../../core/top_toast.dart';
 import '../../core/system_fonts.dart';
 import '../../core/theme_colors.dart';
-import '../../core/windows_adaptive_surface.dart';
+
 import '../../data/models/app_preferences.dart';
 import '../../data/models/device_preferences.dart';
 import '../../i18n/strings.g.dart';
@@ -62,15 +62,6 @@ class PreferencesSettingsScreen extends ConsumerWidget {
       );
     }
 
-    if (shouldUseWindowsAdaptiveSurface(context)) {
-      await showWindowsAdaptiveSurface<void>(
-        context: context,
-        kind: WindowsAdaptiveSurfaceKind.popover,
-        maxWidth: 440,
-        builder: selectionContent,
-      );
-      return;
-    }
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -180,15 +171,6 @@ class PreferencesSettingsScreen extends ConsumerWidget {
       );
     }
 
-    if (shouldUseWindowsAdaptiveSurface(context)) {
-      await showWindowsAdaptiveSurface<void>(
-        context: context,
-        kind: WindowsAdaptiveSurfaceKind.largeDialog,
-        maxWidth: 720,
-        builder: fontContent,
-      );
-      return;
-    }
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,

@@ -8,13 +8,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:local_notifier/local_notifier.dart';
+import '../../core/local_notifier_stub.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/app_localization.dart';
-import '../../application/desktop/desktop_tray_controller.dart';
 import '../../core/system_settings_launcher.dart';
 import '../../data/models/local_memo.dart';
 import '../../data/models/memo_reminder.dart';
@@ -653,11 +652,6 @@ class ReminderScheduler {
   }
 
   Future<void> _handleWindowsNotificationTap(String memoUid) async {
-    if (Platform.isWindows && DesktopTrayController.instance.supported) {
-      try {
-        await DesktopTrayController.instance.showFromTray();
-      } catch (_) {}
-    }
     await _handleNotificationTap(jsonEncode({'memo_uid': memoUid}));
   }
 
@@ -706,9 +700,6 @@ class ReminderScheduler {
     }
 
     notification.onClick = () {
-      if (DesktopTrayController.instance.supported) {
-        unawaited(DesktopTrayController.instance.showFromTray());
-      }
       cleanup();
     };
     notification.onClose = (_) => cleanup();

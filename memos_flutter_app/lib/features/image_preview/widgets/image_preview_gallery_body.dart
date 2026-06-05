@@ -30,7 +30,7 @@ import '../image_preview_edit_result.dart';
 import '../image_preview_item.dart';
 import '../image_preview_metadata_resolver.dart';
 import '../image_preview_open_request.dart';
-import '_image_preview_desktop_frame.dart';
+
 import '_image_preview_progressive_raster.dart';
 import '_image_preview_zoomable_viewport.dart';
 
@@ -1299,16 +1299,7 @@ class ImagePreviewGalleryBodyState
   }
 
   Widget _wrapGalleryPage(Widget child) {
-    if (!_isDesktopGallery) {
-      return child;
-    }
-    return ImagePreviewDesktopFrame(
-      canGoPrevious: _hasPreviousPage,
-      canGoNext: _hasNextPage,
-      onPrevious: _showPreviousPage,
-      onNext: _showNextPage,
-      child: child,
-    );
+    return child;
   }
 
   Widget _actionButton({required Widget child, required VoidCallback onTap}) {

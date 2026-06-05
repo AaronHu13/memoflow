@@ -11,7 +11,6 @@ import '../../data/logs/log_manager.dart';
 import '../../i18n/strings.g.dart';
 import '../../state/settings/image_compression_settings_provider.dart';
 import 'gallery_attachment_original_picker.dart';
-import 'windows_camera_capture_screen.dart';
 
 const CompressionSourceProbeService _galleryAttachmentProbeService =
     CompressionSourceProbeService();
@@ -383,13 +382,6 @@ Future<PickedLocalAttachment?> captureCameraAttachment({
 }) async {
   final photo = capturePhotoOverride != null
       ? await capturePhotoOverride()
-      : Platform.isWindows
-      ? await WindowsCameraCaptureScreen.captureWithNavigator(
-          navigator ??
-              (throw StateError(
-                'navigator required for Windows camera capture',
-              )),
-        )
       : await imagePicker.pickImage(source: ImageSource.camera);
   if (photo == null) {
     return null;

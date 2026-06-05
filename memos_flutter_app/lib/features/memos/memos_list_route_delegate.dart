@@ -1,19 +1,14 @@
 import 'dart:async';
+import '../../core/window_manager_stub.dart';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:window_manager/window_manager.dart';
 
-import '../../application/desktop/desktop_exit_coordinator.dart';
-import '../../application/desktop/desktop_settings_window.dart';
-import '../../application/desktop/desktop_tray_controller.dart';
-import '../../core/desktop/shortcuts.dart';
 import '../../core/drawer_navigation.dart';
 import '../../core/platform_layout.dart';
-import '../../core/windows_adaptive_surface.dart';
 import '../../core/top_toast.dart';
 import '../../data/repositories/scene_micro_guide_repository.dart';
 import '../../state/memos/memos_list_providers.dart';
@@ -24,9 +19,7 @@ import '../../state/system/session_provider.dart';
 import '../home/app_drawer.dart';
 import '../home/app_drawer_destination_builder.dart';
 import '../home/home_navigation_host.dart';
-import '../desktop/quick_input/desktop_quick_input_dialog.dart';
 import '../notifications/notifications_screen.dart';
-import '../settings/desktop_shortcuts_overview_screen.dart';
 import '../settings/password_lock_screen.dart';
 import '../settings/shortcut_editor_screen.dart';
 import '../settings/settings_screen.dart';
@@ -83,62 +76,57 @@ class DefaultMemosListRouteDesktopAdapter
   const DefaultMemosListRouteDesktopAdapter();
 
   @override
-  bool get desktopShortcutsEnabled => isDesktopShortcutEnabled();
+  bool get desktopShortcutsEnabled => false;
 
   @override
-  bool get traySupported => DesktopTrayController.instance.supported;
+  bool get traySupported => false;
 
   @override
-  bool get supportsWindowControls => Platform.isWindows;
+  bool get supportsWindowControls => false;
 
   @override
-  bool get supportsTaskbarVisibilityToggle =>
-      Platform.isWindows || Platform.isLinux;
+  bool get supportsTaskbarVisibilityToggle => false;
 
   @override
   bool openSettingsWindowIfSupported({required BuildContext feedbackContext}) {
-    return openDesktopSettingsWindowIfSupported(
-      feedbackContext: feedbackContext,
-    );
+    return false;
   }
 
   @override
-  Future<bool> isWindowVisible() => windowManager.isVisible();
+  Future<bool> isWindowVisible() async => true;
 
   @override
-  Future<void> hideToTray() => DesktopTrayController.instance.hideToTray();
+  Future<void> hideToTray() async {}
 
   @override
-  Future<void> showFromTray() => DesktopTrayController.instance.showFromTray();
+  Future<void> showFromTray() async {}
 
   @override
-  Future<void> setSkipTaskbar(bool skip) => windowManager.setSkipTaskbar(skip);
+  Future<void> setSkipTaskbar(bool skip) async {}
 
   @override
-  Future<void> hideWindow() => windowManager.hide();
+  Future<void> hideWindow() async {}
 
   @override
-  Future<void> showWindow() => windowManager.show();
+  Future<void> showWindow() async {}
 
   @override
-  Future<void> focusWindow() => windowManager.focus();
+  Future<void> focusWindow() async {}
 
   @override
-  Future<bool> isWindowMaximized() => windowManager.isMaximized();
+  Future<bool> isWindowMaximized() async => false;
 
   @override
-  Future<void> minimizeWindow() => windowManager.minimize();
+  Future<void> minimizeWindow() async {}
 
   @override
-  Future<void> maximizeWindow() => windowManager.maximize();
+  Future<void> maximizeWindow() async {}
 
   @override
-  Future<void> unmaximizeWindow() => windowManager.unmaximize();
+  Future<void> unmaximizeWindow() async {}
 
   @override
-  Future<void> requestCloseWindow() {
-    return DesktopExitCoordinator.requestClose(source: 'window_button');
-  }
+  Future<void> requestCloseWindow() async {}
 }
 
 class MemosListRouteDelegate extends ChangeNotifier {
@@ -495,18 +483,6 @@ class MemosListRouteDelegate extends ChangeNotifier {
       );
     }
 
-    if (shouldUseWindowsAdaptiveSurface(context)) {
-      await showWindowsAdaptiveSurface<void>(
-        context: context,
-        kind: WindowsAdaptiveSurfaceKind.popover,
-        anchorContext: titleAnchorKey.currentContext,
-        fallbackAlignment: Alignment.topLeft,
-        maxWidth: 480,
-        builder: buildAccountSwitcherContent,
-      );
-      return;
-    }
-
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -655,17 +631,8 @@ class MemosListRouteDelegate extends ChangeNotifier {
   }
 
   Future<void> openQuickRecordFromShortcut() async {
-    if (!_desktopAdapter.desktopShortcutsEnabled) {
-      showShortcutPlaceholder(_context.t.strings.legacy.msg_quick_record);
-      return;
-    }
-    final content = await DesktopQuickInputDialog.show(
-      _context,
-      onImagePressed: () =>
-          showShortcutPlaceholder(_context.t.strings.legacy.msg_image),
-    );
-    if (content == null) return;
-    await _submitDesktopQuickInput(content);
+    // Desktop quick input not supported on mobile
+    return;
   }
 
   String toggleDesktopDrawerFromShortcut() {
@@ -742,14 +709,7 @@ class MemosListRouteDelegate extends ChangeNotifier {
   }
 
   void openShortcutOverviewPage() {
-    final bindings = normalizeDesktopShortcutBindings(
-      _read(devicePreferencesProvider).desktopShortcutBindings,
-    );
-    Navigator.of(_context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => DesktopShortcutsOverviewScreen(bindings: bindings),
-      ),
-    );
+    // Desktop shortcuts overview not available on mobile
   }
 
   Future<void> openSettings() async {
