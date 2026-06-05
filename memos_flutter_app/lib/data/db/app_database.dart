@@ -1248,6 +1248,11 @@ class AppDatabase {
     return StatsCacheDbPersistence.listTagStatsRows(sqlite);
   }
 
+  Future<int> pruneOrphanTags() async {
+    final sqlite = await db;
+    return TagDbPersistence.pruneOrphanTags(sqlite);
+  }
+
   static int? _readInt(Object? value) {
     if (value is int) return value;
     if (value is num) return value.toInt();

@@ -552,6 +552,27 @@ WHERE mt.memo_uid = ?;
     await executor.delete('tags', where: 'id = ?', whereArgs: [id]);
   }
 
+  static Future<int> pruneOrphanTags(DatabaseExecutor executor) async {
+    var totalCount = 0;
+    while (true) {
+      final orphans = await executor.rawQuery('''
+SELECT t.id FROM tags t
+LEFT JOIN memo_tags mt ON mt.tag_id = t.id
+WHERE mt.memo_uid IS NULL
+  AND NOT EXISTS (SELECT 1 FROM tags child WHERE child.parent_id = t.id);
+''');
+      if (orphans.isEmpty) break;
+      for (final row in orphans) {
+        final id = _readInt(row['id']);
+        if (id == null || id <= 0) continue;
+        await executor.delete('tag_aliases', where: 'tag_id = ?', whereArgs: [id]);
+        await executor.delete('tags', where: 'id = ?', whereArgs: [id]);
+        totalCount++;
+      }
+    }
+    return totalCount;
+  }
+
   static int? readInt(Object? value) => _readInt(value);
 
   static int? _readInt(Object? value) {

@@ -656,12 +656,14 @@ extension _RemoteSyncStateSync on RemoteSyncController {
       return;
     }
     var prunedCount = 0;
+    var prunedTagCount = 0;
     if (completed) {
       prunedCount = await _pruneMissingMemos(
         state: state,
         remoteUids: remoteUids,
         allowPrivateVisibilityPrune: allowPrivateVisibilityPrune,
       );
+      prunedTagCount = await _pruneOrphanTags();
     }
     LogManager.instance.info(
       'RemoteSync state: completed',
@@ -681,6 +683,7 @@ extension _RemoteSyncStateSync on RemoteSyncController {
           'duplicateConflictSample': duplicateConflictSampleUids,
         'remoteUidCount': remoteUids.length,
         'pruned': prunedCount,
+        'prunedTags': prunedTagCount,
       },
     );
   }
@@ -713,5 +716,10 @@ extension _RemoteSyncStateSync on RemoteSyncController {
       deletedCount++;
     }
     return deletedCount;
+  }
+
+  Future<int> _pruneOrphanTags() async {
+    if (_isDisposed) return 0;
+    return db.pruneOrphanTags();
   }
 }
